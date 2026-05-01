@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="days">
+        <item quantity="one">%d giorno</item>
+        <item quantity="other">%d giorni</item>
+    </plurals>
+    <plurals name="hours">
+        <item quantity="one">%d ora</item>
+        <item quantity="other">%d ore</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="one">%d minuto</item>
+        <item quantity="other">%d verbali</item>
+    </plurals>
+    <plurals name="months">
+        <item quantity="one">%d mese</item>
+        <item quantity="other">%d mesi</item>
+    </plurals>
+    <plurals name="published_hours">
+        <item quantity="one">Pubblicato %d ora fa</item>
+        <item quantity="other">Pubblicato %d ore fa</item>
+    </plurals>
+    <plurals name="published_minutes">
+        <item quantity="one">Pubblicato %d minuto fa</item>
+        <item quantity="other">Pubblicato %d minuti fa</item>
+    </plurals>
+    <plurals name="update_games_can_be_updated_body">
+        <item quantity="one">%s gioco può essere aggiornato</item>
+        <item quantity="other">%s giochi possono essere aggiornati</item>
+    </plurals>
+    <plurals name="update_notification_title">
+        <item quantity="one">Hai %s aggiornamento disponibile</item>
+        <item quantity="other">Hai %s aggiornamenti disponibili</item>
+    </plurals>
+    <plurals name="weeks">
+        <item quantity="one">%d settimana</item>
+        <item quantity="other">%d settimane</item>
+    </plurals>
+</resources>

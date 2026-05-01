@@ -10,13 +10,18 @@ import 'game/effects/screen_shake.dart';
 import 'game/effects/time_scale.dart';
 import 'game/game_state.dart';
 import 'game/particles/particle_system.dart';
+import 'models/booster.dart';
 import 'screens/game_screen.dart';
 import 'services/ad_service.dart';
 import 'services/analytics_service.dart';
 import 'services/audio_service.dart';
+import 'services/booster_service.dart';
 import 'services/haptic_service.dart';
 import 'services/iap_service.dart';
+import 'services/lives_service.dart';
 import 'services/notification_service.dart';
+import 'services/pass_service.dart';
+import 'services/quest_service.dart';
 import 'services/sprite_cache.dart';
 import 'services/streak_service.dart';
 import 'theme/colors.dart';
@@ -42,6 +47,16 @@ Future<void> main() async {
   // the game screen already knows the streak state — avoids a flicker
   // where the daily-reward pill pops in 200ms after launch.
   await streakBootstrap.loadPersistent();
+  // Same idea for lives: the HUD heart counter must render the right
+  // value on the first frame, otherwise the player can see lives flicker
+  // from 5/5 → 3/5 immediately after launch.
+  await livesBootstrap.loadPersistent();
+  await boosterBootstrap.loadPersistent();
+  await questsBootstrap.loadPersistent();
+  await passBootstrap.loadPersistent();
+  // Bump session-count quest the moment we're sure the user has opened
+  // the app today.
+  await questsBootstrap.recordSessionStart();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
@@ -56,6 +71,10 @@ Future<void> main() async {
 /// the first frame and the [BlockBlastApp] provider can hand the same
 /// instance to the rest of the tree.
 final StreakService streakBootstrap = StreakService();
+final LivesService livesBootstrap = LivesService();
+final BoosterService boosterBootstrap = BoosterService();
+final QuestService questsBootstrap = QuestService(streakBootstrap);
+final PassService passBootstrap = PassService(streakBootstrap);
 
 class BlockBlastApp extends StatelessWidget {
   const BlockBlastApp({super.key});
@@ -74,10 +93,46 @@ class BlockBlastApp extends StatelessWidget {
         // Streak / daily-reward retention loop. Bootstrapped in main()
         // so the home view can render the right pill immediately.
         ChangeNotifierProvider<StreakService>.value(value: streakBootstrap),
+        ChangeNotifierProvider<LivesService>.value(value: livesBootstrap),
+        ChangeNotifierProvider<BoosterService>.value(value: boosterBootstrap),
+        ChangeNotifierProvider<QuestService>.value(value: questsBootstrap),
+        ChangeNotifierProvider<PassService>.value(value: passBootstrap),
         // IapService must come BEFORE AdService so AdService can read
         // adsRemoved on construction (the ProxyProvider below wires the
         // dependency).
-        ChangeNotifierProvider(create: (_) => IapService()..init()),
+        ChangeNotifierProvider(
+          create: (_) {
+            final iap = IapService()..init();
+            // Bind the entitlement callbacks so coin / life / booster
+            // grants from a successful purchase land in the right wallet.
+            iap.bindEntitlements(
+              IapEntitlements(
+                grantCoins: (n, src) async {
+                  await streakBootstrap.addCoins(n, source: src);
+                },
+                grantLives: (n, src) async {
+                  if (n >= LivesService.kMaxLives) {
+                    await livesBootstrap.refillAll(source: src);
+                  } else {
+                    await livesBootstrap.grant(n, source: src);
+                  }
+                },
+                grantStarterBoosters: (src) async {
+                  await boosterBootstrap.grant(BoosterKind.hammer, 1,
+                      source: src);
+                  await boosterBootstrap.grant(BoosterKind.swap, 1,
+                      source: src);
+                  await boosterBootstrap.grant(BoosterKind.hint, 1,
+                      source: src);
+                },
+                activatePassPremium: () async {
+                  await passBootstrap.activatePremium();
+                },
+              ),
+            );
+            return iap;
+          },
+        ),
         ChangeNotifierProxyProvider<IapService, AdService>(
           create: (_) => AdService(),
           update: (_, iap, ads) {

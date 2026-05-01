@@ -12,12 +12,68 @@ import 'analytics_service.dart';
 /// constant works cross-platform.
 class IapProducts {
   static const String removeAds = 'remove_ads';
+  // Consumable coin packs. Coin counts hand-tuned so the small pack barely
+  // buys 2 continues at the late-game cost (300 each), pushing whales up
+  // the ladder. Large pack is the value tier.
+  static const String coinsSmall = 'coins_small'; // ~$1.99 → 600
+  static const String coinsMed = 'coins_med'; // ~$4.99 → 1800
+  static const String coinsLarge = 'coins_large'; // ~$9.99 → 4200
+  // Consumable lives top-up — single tap, full refill plus 3 extra so
+  // the $0.99 grant has room to be useful even at full wallet.
+  static const String livesRefill = 'lives_refill';
+  // First-day-only bundle. Best value; gates progression for D0 conversion.
+  // Granting awards: 1500 coins + full lives + 1 of each booster.
+  static const String starterBundle = 'starter_bundle';
+  // Seasonal premium pass — unlocks the premium reward track on the
+  // 30-tier season pass + retro-grants any tiers already cleared.
+  static const String passPremiumSeasonal = 'pass_premium_seasonal';
 
-  static const Set<String> allIds = {removeAds};
+  static const Set<String> allIds = {
+    removeAds,
+    coinsSmall,
+    coinsMed,
+    coinsLarge,
+    livesRefill,
+    starterBundle,
+    passPremiumSeasonal,
+  };
+
+  /// Coin grant per pack — used by the entitlement step.
+  static const Map<String, int> coinGrants = {
+    coinsSmall: 600,
+    coinsMed: 1800,
+    coinsLarge: 4200,
+    starterBundle: 1500,
+  };
 }
 
 const String _kRemoveAdsKey = 'iap_remove_ads_owned';
 const String _kFirstPurchaseKey = 'iap_first_purchase_made';
+const String _kStarterBundleConsumedKey = 'iap_starter_bundle_consumed';
+const String _kInstallTimestampKey = 'install_ts_ms';
+
+/// Window during which the limited-time starter bundle is offered. Tuned
+/// to 24h — Sensor Tower data shows D0 IAP conversion drops off a cliff
+/// past the first day, so the bundle's "act now" framing matches the
+/// actual decay curve.
+const Duration kStarterBundleWindow = Duration(hours: 24);
+
+/// Callbacks the consuming app supplies so the IAP service can deposit
+/// coin / life / booster grants without owning a hard reference to the
+/// other services. Wired in from `main.dart` after construction.
+class IapEntitlements {
+  final Future<void> Function(int coins, String source) grantCoins;
+  final Future<void> Function(int lives, String source) grantLives;
+  final Future<void> Function(String source) grantStarterBoosters;
+  final Future<void> Function() activatePassPremium;
+
+  const IapEntitlements({
+    required this.grantCoins,
+    required this.grantLives,
+    required this.grantStarterBoosters,
+    required this.activatePassPremium,
+  });
+}
 
 /// Lightweight IAP orchestrator. Keeps state in [SharedPreferences] so a
 /// returning player who's already bought "Remove Ads" never sees ads
@@ -30,15 +86,44 @@ class IapService extends ChangeNotifier {
 
   bool _available = false;
   bool _adsRemoved = false;
+  bool _starterBundleConsumed = false;
+  DateTime? _installedAt;
   List<ProductDetails> _products = const [];
   bool _loadingProducts = false;
   bool _purchasing = false;
 
+  IapEntitlements? _entitlements;
+
   bool get available => _available;
   bool get adsRemoved => _adsRemoved;
+  bool get starterBundleConsumed => _starterBundleConsumed;
   List<ProductDetails> get products => _products;
   bool get loadingProducts => _loadingProducts;
   bool get purchasing => _purchasing;
+
+  /// Wire entitlement grant callbacks. Idempotent — calling twice replaces
+  /// the previous binding. Called from `main.dart` after the lives and
+  /// streak services are constructed.
+  void bindEntitlements(IapEntitlements e) {
+    _entitlements = e;
+  }
+
+  /// True while the limited-time first-day starter bundle is still on
+  /// offer (within [kStarterBundleWindow] of install AND not yet
+  /// purchased). Drives the prominent "Best value" pin in the shop.
+  bool get starterBundleAvailable {
+    if (_starterBundleConsumed) return false;
+    final ts = _installedAt;
+    if (ts == null) return true;
+    return DateTime.now().difference(ts) < kStarterBundleWindow;
+  }
+
+  Duration? get starterBundleRemaining {
+    final ts = _installedAt;
+    if (ts == null || _starterBundleConsumed) return null;
+    final left = kStarterBundleWindow - DateTime.now().difference(ts);
+    return left.isNegative ? null : left;
+  }
 
   ProductDetails? productFor(String id) {
     for (final p in _products) {
@@ -50,6 +135,16 @@ class IapService extends ChangeNotifier {
   Future<void> init() async {
     final prefs = await SharedPreferences.getInstance();
     _adsRemoved = prefs.getBool(_kRemoveAdsKey) ?? false;
+    _starterBundleConsumed =
+        prefs.getBool(_kStarterBundleConsumedKey) ?? false;
+    final ts = prefs.getInt(_kInstallTimestampKey);
+    if (ts == null) {
+      _installedAt = DateTime.now();
+      await prefs.setInt(
+          _kInstallTimestampKey, _installedAt!.millisecondsSinceEpoch);
+    } else {
+      _installedAt = DateTime.fromMillisecondsSinceEpoch(ts);
+    }
     notifyListeners();
 
     // Android IAP is intentionally disabled — the Play Console payments
@@ -116,8 +211,14 @@ class IapService extends ChangeNotifier {
     _purchasing = true;
     notifyListeners();
     try {
-      // Non-consumable on both stores: Remove Ads is one-time.
-      await _iap.buyNonConsumable(purchaseParam: param);
+      // Remove Ads is the only non-consumable; everything else (coin
+      // packs, lives refill, starter bundle) is consumable so the player
+      // can buy them again on subsequent runs.
+      if (productId == IapProducts.removeAds) {
+        await _iap.buyNonConsumable(purchaseParam: param);
+      } else {
+        await _iap.buyConsumable(purchaseParam: param, autoConsume: true);
+      }
     } catch (e) {
       _purchasing = false;
       notifyListeners();
@@ -174,25 +275,52 @@ class IapService extends ChangeNotifier {
 
   Future<void> _grant(PurchaseDetails purchase, SharedPreferences prefs) async {
     final isRestore = purchase.status == PurchaseStatus.restored;
-    if (purchase.productID == IapProducts.removeAds) {
+    final id = purchase.productID;
+    final ent = _entitlements;
+    final isFirst = !(prefs.getBool(_kFirstPurchaseKey) ?? false);
+
+    if (id == IapProducts.removeAds) {
       _adsRemoved = true;
       await prefs.setBool(_kRemoveAdsKey, true);
-      if (!isRestore) {
-        Analytics.instance.removeAdsActivated();
-        final isFirst = !(prefs.getBool(_kFirstPurchaseKey) ?? false);
-        if (isFirst) await prefs.setBool(_kFirstPurchaseKey, true);
-        final p = productFor(purchase.productID);
-        // Native price comes from the store. We send the numeric price
-        // and currency to Firebase so UAC tROAS bidding has a real
-        // revenue signal — without this UAC can't optimise on purchase.
-        Analytics.instance.purchaseCompleted(
-          productId: purchase.productID,
-          value: p != null ? _parsePriceMicros(p) / 1000000.0 : 0,
-          currency: p?.currencyCode ?? 'USD',
-          isFirstPurchase: isFirst,
-        );
+      if (!isRestore) Analytics.instance.removeAdsActivated();
+    } else if (!isRestore) {
+      // Consumables are NOT replayed on restore — once granted, the wallet
+      // already has them. Only fire entitlements on a fresh purchase.
+      if (id == IapProducts.starterBundle) {
+        _starterBundleConsumed = true;
+        await prefs.setBool(_kStarterBundleConsumedKey, true);
+        Analytics.instance.starterBundlePurchased();
+        if (ent != null) {
+          await ent.grantCoins(
+              IapProducts.coinGrants[id]!, 'iap_starter_bundle');
+          await ent.grantLives(5, 'iap_starter_bundle');
+          await ent.grantStarterBoosters('iap_starter_bundle');
+        }
+      } else if (id == IapProducts.livesRefill) {
+        if (ent != null) await ent.grantLives(8, 'iap_lives_refill');
+      } else if (id == IapProducts.passPremiumSeasonal) {
+        if (ent != null) await ent.activatePassPremium();
+      } else if (IapProducts.coinGrants.containsKey(id)) {
+        if (ent != null) {
+          await ent.grantCoins(IapProducts.coinGrants[id]!, 'iap_$id');
+        }
       }
     }
+
+    if (!isRestore) {
+      if (isFirst) await prefs.setBool(_kFirstPurchaseKey, true);
+      final p = productFor(id);
+      // Native price comes from the store. We send the numeric price
+      // and currency to Firebase so UAC tROAS bidding has a real
+      // revenue signal — without this UAC can't optimise on purchase.
+      Analytics.instance.purchaseCompleted(
+        productId: id,
+        value: p != null ? _parsePriceMicros(p) / 1000000.0 : 0,
+        currency: p?.currencyCode ?? 'USD',
+        isFirstPurchase: isFirst,
+      );
+    }
+
     _purchasing = false;
     notifyListeners();
   }

@@ -15,19 +15,30 @@ import '../game/particles/particle_system.dart';
 import '../services/ad_service.dart';
 import '../services/analytics_service.dart';
 import '../services/audio_service.dart';
+import '../services/booster_service.dart';
+import '../services/lives_service.dart';
 import '../services/notification_service.dart';
+import '../services/pass_service.dart';
+import '../services/quest_service.dart';
 import '../services/streak_service.dart';
 import '../models/piece_def.dart';
 import '../services/haptic_service.dart';
 import '../theme/background_themes.dart';
 import '../theme/cell_material.dart';
 import '../theme/colors.dart';
+import '../game/level_curriculum.dart';
+import '../models/booster.dart';
+import '../widgets/booster_bar.dart';
 import '../widgets/flash_overlay.dart';
 import '../widgets/floating_text.dart';
 import '../widgets/game_over_screen.dart';
+import '../widgets/lives_hud.dart';
+import '../widgets/mission_card.dart';
+import '../widgets/out_of_lives_sheet.dart';
 import '../widgets/particle_painter.dart';
 import '../widgets/piece_painter.dart';
 import '../widgets/piece_tray.dart';
+import '../widgets/quest_chip.dart';
 import '../widgets/road_view.dart';
 import '../widgets/score_hud.dart';
 import '../widgets/streak_hud.dart';
@@ -72,6 +83,18 @@ class _GameScreenState extends State<GameScreen>
   bool _showingWhyLost = false;
   Timer? _whyLostTimer;
 
+  /// Active booster — non-null while the player is mid-application
+  /// (e.g. hammer mode waiting for a tap). Drives the grid overlay.
+  BoosterKind? _activeBooster;
+  ({int trayIndex, int col, int row})? _hintHighlight;
+  Timer? _hintTimer;
+
+  /// Mission card overlay — shown for ~1.6s on level entry, identified by
+  /// the level it announces so a quick second-level advance doesn't
+  /// rebuild the same card.
+  int? _missionCardLevel;
+  Timer? _missionCardTimer;
+
   @override
   void initState() {
     super.initState();
@@ -112,6 +135,8 @@ class _GameScreenState extends State<GameScreen>
     // Capture once up-front so the async event listener never reaches
     // back into `context` after a frame boundary.
     final streak = context.read<StreakService>();
+    final quests = context.read<QuestService>();
+    final pass = context.read<PassService>();
     final mediaSize = MediaQuery.sizeOf(context);
 
     _eventSub = game.events.listen((event) async {
@@ -127,6 +152,9 @@ class _GameScreenState extends State<GameScreen>
             // already counted today). Fire-and-forget; persists async.
             streak.recordPlay();
           }
+          // Daily-quest progress on every placement.
+          quests.recordPlacement();
+          quests.recordRunScore(game.scoreSystem.score);
           if (gridRect != null) {
             emitPlacementSparkles(
               ps,
@@ -141,14 +169,34 @@ class _GameScreenState extends State<GameScreen>
           break;
         case SectionCompleteEvent():
           Analytics.instance.levelComplete(event.sectionNumber);
-          // Wallet grant: coins scale modestly with section number so
-          // long-run players still see meaningful progress, but a
-          // brand-new player sees ≥10 coins on level 1 — enough to make
-          // the wallet on the streak chip "tick" and feel alive. Caps
-          // at 50 to prevent currency inflation in late-game.
-          final coinReward =
-              (10 + event.sectionNumber * 2).clamp(10, 50);
-          streak.addCoins(coinReward, source: 'level_complete');
+          quests.recordLevelComplete(event.sectionNumber);
+          quests.recordRunScore(game.scoreSystem.score);
+          // Pass XP — every level completion contributes to the season
+          // pass track. Checkpoint levels grant a bonus.
+          pass.recordLevelComplete(event.sectionNumber);
+          // Wallet grant: coins are now ONLY paid out on checkpoint
+          // levels (every 5th). The previous "10 + level*2 per level"
+          // model inflated wallets to 2.5k+ per run — coins lost all
+          // meaning, and the rewarded-ad rescue path was redundant. Now
+          // the average run grants ~250 coins, which keeps the 50/150/
+          // 300 escalating continue ladder genuinely scarce.
+          if (event.sectionNumber > 0 && event.sectionNumber % 5 == 0) {
+            final coinReward = (25 + (event.sectionNumber ~/ 5) * 5).clamp(25, 100);
+            streak.addCoins(coinReward,
+                source: 'checkpoint_${event.sectionNumber}');
+          }
+          // Phase 3 Gold Rush: every 4th non-checkpoint level grants a
+          // bonus coin payout + floating "+N🟡 GOLD!" celebration.
+          if (isGoldRushLevel(event.sectionNumber)) {
+            final goldCoins = goldRushCoinBonus(event.sectionNumber);
+            streak.addCoins(goldCoins,
+                source: 'gold_rush_${event.sectionNumber}');
+            _floatKey.currentState?.push(
+              text: '+$goldCoins🟡 GOLD!',
+              color: const Color(0xFFFFD060),
+              fontSize: 30,
+            );
+          }
           audio.playLevelUp();
           // Escalating combo SFX based on section number — every 5th section
           // gets a bigger sound, every 10th the huge one.
@@ -228,6 +276,22 @@ class _GameScreenState extends State<GameScreen>
           break;
         case NewSectionEvent():
           audio.playPickup();
+          // Mission card — surfaces a "what's next" theme on every level
+          // for the first 30 (most retentive window), then on every 5/10th
+          // afterwards. Drives the perception that levels aren't just a
+          // re-rolled shape.
+          final lvl = event.section.number;
+          if (shouldShowMissionCard(lvl)) {
+            _missionCardTimer?.cancel();
+            setState(() => _missionCardLevel = lvl);
+            _missionCardTimer = Timer(
+              const Duration(milliseconds: 1700),
+              () {
+                if (!mounted) return;
+                setState(() => _missionCardLevel = null);
+              },
+            );
+          }
           break;
         case NewHighScoreEvent():
           Analytics.instance.newHighScore(
@@ -301,9 +365,12 @@ class _GameScreenState extends State<GameScreen>
         case NewGameEvent():
           Analytics.instance.runStart(game.scoreSystem.checkpointSection);
           ps.clear();
+          _hintTimer?.cancel();
           setState(() {
             _displayedCoins = 0;
             _firstPlacementMade = false;
+            _activeBooster = null;
+            _hintHighlight = null;
           });
           break;
         case CheckpointReachedEvent():
@@ -351,6 +418,16 @@ class _GameScreenState extends State<GameScreen>
             fontSize: 22,
           );
           break;
+        case GoldCellsFilledEvent():
+          // Phase 3 Gold Rush completion celebration. The bonus coins
+          // were already credited by the section-complete handler; here
+          // we just push the floating "+N🟡 GOLD!" cue.
+          _floatKey.currentState?.push(
+            text: '+${event.bonusCoins}🟡 GOLD!',
+            color: const Color(0xFFFFD060),
+            fontSize: 30,
+          );
+          break;
       }
     });
   }
@@ -386,8 +463,76 @@ class _GameScreenState extends State<GameScreen>
     _sectionAnim.dispose();
     _rewindAnim.dispose();
     _whyLostTimer?.cancel();
+    _hintTimer?.cancel();
+    _missionCardTimer?.cancel();
     _eventSub?.cancel();
     super.dispose();
+  }
+
+  void _onBoosterActivated(BoosterKind kind) {
+    final game = context.read<GameState>();
+    final quests = context.read<QuestService>();
+    switch (kind) {
+      case BoosterKind.swap:
+        game.swapTray();
+        quests.recordBooster('swap');
+        context.read<HapticService>().comboHit();
+        context.read<AudioService>().playPickup();
+        break;
+      case BoosterKind.hammer:
+        // Enter targeting mode — overlay the grid until the player taps a
+        // filled cell. A second tap on hammer cancels.
+        setState(() {
+          _activeBooster = _activeBooster == BoosterKind.hammer
+              ? null
+              : BoosterKind.hammer;
+        });
+        break;
+      case BoosterKind.hint:
+        final hint = game.findHintMove();
+        if (hint == null) {
+          _floatKey.currentState?.push(
+            text: 'No moves found',
+            color: Colors.white,
+            fontSize: 18,
+          );
+          break;
+        }
+        _hintTimer?.cancel();
+        setState(() => _hintHighlight = hint);
+        context.read<HapticService>().detent();
+        _hintTimer = Timer(const Duration(milliseconds: 1400), () {
+          if (!mounted) return;
+          setState(() => _hintHighlight = null);
+        });
+        break;
+    }
+  }
+
+  void _handleHammerTap(Offset globalPos, GameState game) async {
+    final rect = _gridGlobalRect;
+    if (rect == null || !rect.contains(globalPos)) {
+      // Tap outside the grid (e.g. on the hammer pill again) → cancel
+      // hammer mode without consuming a charge.
+      setState(() => _activeBooster = null);
+      return;
+    }
+    final col = ((globalPos.dx - rect.left) / _cellSize).floor();
+    final row = ((globalPos.dy - rect.top) / _cellSize).floor();
+    final cleared = game.applyHammer(col, row);
+    if (cleared) {
+      // Charge debits only on a successful clear so misclicks don't
+      // burn it. The booster service handles persistence + analytics.
+      await context.read<BoosterService>().consume(BoosterKind.hammer);
+      if (!mounted) return;
+      context.read<QuestService>().recordBooster('hammer');
+      context.read<HapticService>().comboHit();
+      context.read<AudioService>().playPlace();
+      setState(() => _activeBooster = null);
+    } else {
+      context.read<HapticService>().invalidRelease();
+      // Stay in hammer mode so the player can try another cell.
+    }
   }
 
   @override
@@ -402,6 +547,13 @@ class _GameScreenState extends State<GameScreen>
       final streak = context.read<StreakService>().streak;
       NotificationService.instance
           .rescheduleReengagement(currentStreak: streak);
+    } else if (state == AppLifecycleState.resumed) {
+      // Cross-midnight refresh — quests roll over to today's set if the
+      // app was open through a date change. Also bumps the
+      // "play 2 sessions" quest at most once per day.
+      final quests = context.read<QuestService>();
+      quests.maybeRollover();
+      quests.recordSessionStart();
     }
   }
 
@@ -454,8 +606,17 @@ class _GameScreenState extends State<GameScreen>
 
             final safeTop = mq.padding.top;
             final safeBottom = mq.padding.bottom;
-            const hudHeight = 80.0;
-            final trayHeight = _cellSize * 4.4 + 16.0;
+            // HUD hosts the score row + LivesHud + StreakHud + QuestChip
+            // strip. On narrow phones the chip strip wraps to 2 rows, so
+            // we reserve enough room for: safeTop padding (handled in
+            // hudInset below), ~50px score row, and up to 2 wrapped chip
+            // rows of ~32px each, plus safety margin. 180 covers iPhone
+            // SE-class screens without overlapping the grid.
+            const hudHeight = 180.0;
+            // Tray section now also hosts the BoosterBar above it (~46px
+            // including padding), so we reserve extra room or the bottom
+            // row of the grid gets overlapped.
+            final trayHeight = _cellSize * 4.4 + 16.0 + 46.0;
             final hudInset = safeTop + hudHeight;
             final trayInset = safeBottom + trayHeight;
 
@@ -510,6 +671,24 @@ class _GameScreenState extends State<GameScreen>
                     ),
                   ),
                 ),
+                // Mission card — sits just under the HUD so it doesn't
+                // overlap the score readout. Auto-dismisses via timer.
+                if (_missionCardLevel != null)
+                  Positioned(
+                    top: hudInset + 8,
+                    left: 0,
+                    right: 0,
+                    child: SafeArea(
+                      top: false,
+                      child: Align(
+                        alignment: Alignment.topCenter,
+                        child: MissionCard(
+                          key: ValueKey(_missionCardLevel),
+                          level: _missionCardLevel!,
+                        ),
+                      ),
+                    ),
+                  ),
                 // ─── Frosted-glass HUD bar at top ───
                 Positioned(
                   top: 0,
@@ -564,12 +743,23 @@ class _GameScreenState extends State<GameScreen>
                                 ),
                               ),
                             ),
-                            // Streak + daily-reward strip. Auto-hides on
-                            // first launch; renders a glowing pill when a
-                            // claim is available, a quieter chip otherwise.
-                            const Padding(
-                              padding: EdgeInsets.only(top: 8),
-                              child: Center(child: StreakHud()),
+                            // Lives + streak + quests retention strip.
+                            // Lives chip is always visible; streak chip
+                            // auto-hides on first launch until the user
+                            // has any progress; quest chip glows on
+                            // claimable.
+                            Padding(
+                              padding: const EdgeInsets.only(top: 8),
+                              child: Wrap(
+                                alignment: WrapAlignment.center,
+                                spacing: 8,
+                                runSpacing: 6,
+                                children: const [
+                                  LivesHud(),
+                                  StreakHud(),
+                                  QuestChip(),
+                                ],
+                              ),
                             ),
                           ],
                         ),
@@ -608,6 +798,15 @@ class _GameScreenState extends State<GameScreen>
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
+                            // Booster shelf above the tray. Tapping a
+                            // booster either consumes a charge (hammer
+                            // enters targeting mode, swap rerolls, hint
+                            // pulses) or — when wallet is empty — opens a
+                            // coin/ad buy popup.
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: BoosterBar(onActivate: _onBoosterActivated),
+                            ),
                             PieceTray(
                               pieces: game.tray,
                               gridCellSize: _cellSize,
@@ -656,6 +855,87 @@ class _GameScreenState extends State<GameScreen>
                     );
                   },
                 ),
+                // Hammer-mode targeting overlay. Tints the grid red and
+                // turns any tap on a filled cell into a clear. The player
+                // exits by tapping the hammer pill again or any tap that
+                // doesn't land on a filled cell.
+                if (_activeBooster == BoosterKind.hammer)
+                  Positioned.fill(
+                    child: Listener(
+                      behavior: HitTestBehavior.translucent,
+                      onPointerDown: (e) {
+                        _handleHammerTap(e.position, game);
+                      },
+                      child: IgnorePointer(
+                        child: Container(
+                          color: Colors.red.withValues(alpha: 0.10),
+                          alignment: Alignment.topCenter,
+                          padding: EdgeInsets.only(top: hudInset + 8),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 14, vertical: 7),
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: 0.55),
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                color: const Color(0xFFFF7B88),
+                                width: 1.4,
+                              ),
+                            ),
+                            child: const Text(
+                              'Tap a placed cell to clear it',
+                              style: TextStyle(
+                                color: Color(0xFFFFB7C0),
+                                fontSize: 13,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                // Hint highlight — outlines ONLY the cells the piece will
+                // actually occupy at the suggested placement. Originally
+                // we drew the bounding box, but that misled players into
+                // thinking the empty corners of an L-shape were valid
+                // drop targets, which then registered as "invalid hint."
+                if (_hintHighlight != null && _gridGlobalRect != null)
+                  ...(() {
+                    final piece = game.tray[_hintHighlight!.trayIndex];
+                    if (piece == null) return <Widget>[];
+                    return [
+                      for (final off in piece.cells)
+                        Positioned(
+                          left: _gridGlobalRect!.left +
+                              (_hintHighlight!.col + off[0]) * _cellSize,
+                          top: _gridGlobalRect!.top +
+                              (_hintHighlight!.row + off[1]) * _cellSize,
+                          child: IgnorePointer(
+                            child: Container(
+                              width: _cellSize,
+                              height: _cellSize,
+                              decoration: BoxDecoration(
+                                color: const Color(0x77FFD060),
+                                borderRadius: BorderRadius.circular(4),
+                                border: Border.all(
+                                  color: const Color(0xFFFFD060),
+                                  width: 2.0,
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: const Color(0xFFFFD060)
+                                        .withValues(alpha: 0.55),
+                                    blurRadius: 10,
+                                    spreadRadius: 0.5,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                    ];
+                  })(),
                 // Tutorial
                 Builder(builder: (context) {
                   final isFirst = game.currentSection.number == 1;
@@ -702,8 +982,29 @@ class _GameScreenState extends State<GameScreen>
                           isNewHighScore: isNew,
                           checkpointSection:
                               game.scoreSystem.checkpointSection,
-                          onRestart: () {
+                          continueCoinCost: game.nextContinueCost,
+                          adContinueAvailable: game.adContinueAvailable,
+                          onRestart: () async {
                             Analytics.instance.restartTapped();
+                            final lives = context.read<LivesService>();
+                            // Lives gate: a fresh run consumes one life.
+                            // If the wallet is empty, surface the out-of-
+                            // lives sheet instead of starting; the sheet's
+                            // refill paths (ad / coins / IAP) are the
+                            // monetisation funnel for stuck players.
+                            if (lives.isEmpty) {
+                              Analytics.instance.outOfLivesShown();
+                              await OutOfLivesSheet.show(context);
+                              if (!lives.isEmpty && mounted) {
+                                await lives.consume();
+                                if (!mounted) return;
+                                context.read<AdService>().showOnGameOver();
+                                _rewindToCheckpoint(game);
+                              }
+                              return;
+                            }
+                            await lives.consume();
+                            if (!mounted) return;
                             // Restart path → show interstitial, then rewind.
                             context.read<AdService>().showOnGameOver();
                             _rewindToCheckpoint(game);
@@ -719,24 +1020,26 @@ class _GameScreenState extends State<GameScreen>
                             ads.showRewardedOrQueue(
                               onRewardEarned: () {
                                 if (!mounted) return;
-                                game.continueCurrentRun();
+                                game.continueCurrentRun(viaAd: true);
                               },
                               onSkipped: () {
                                 if (!mounted) return;
                                 ads.showInterstitialAsContinueFallback(
                                   onContinue: () {
                                     if (!mounted) return;
-                                    game.continueCurrentRun();
+                                    game.continueCurrentRun(viaAd: true);
                                   },
                                 );
                               },
                             );
                           },
                           onContinueWithCoins: () async {
+                            final cost = game.nextContinueCost;
+                            if (cost == null) return;
                             final streakSvc =
                                 context.read<StreakService>();
                             final ok = await streakSvc.spendCoins(
-                              100,
+                              cost,
                               purpose: 'continue_run',
                             );
                             if (!ok || !mounted) return;

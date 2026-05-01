@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <plurals name="hours">
+        <item quantity="one">%d hour</item>
+        <item quantity="other">%d hours</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <plurals name="months">
+        <item quantity="one">%d month</item>
+        <item quantity="other">%d months</item>
+    </plurals>
+    <plurals name="published_hours">
+        <item quantity="one">Published %d hour ago</item>
+        <item quantity="other">Published %d hours ago</item>
+    </plurals>
+    <plurals name="published_minutes">
+        <item quantity="one">Published %d minute ago</item>
+        <item quantity="other">Published %d minutes ago</item>
+    </plurals>
+    <plurals name="update_games_can_be_updated_body">
+        <item quantity="one">%s game can be updated</item>
+        <item quantity="other">%s खेळ अद्यतनित केले जाऊ शकतात</item>
+    </plurals>
+    <plurals name="update_notification_title">
+        <item quantity="one">"You've got %s update available"</item>
+        <item quantity="other">%s अद्यतन उपलब्ध आहेत</item>
+    </plurals>
+    <plurals name="weeks">
+        <item quantity="one">%d week</item>
+        <item quantity="other">%d weeks</item>
+    </plurals>
+</resources>

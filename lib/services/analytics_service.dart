@@ -276,6 +276,76 @@ class Analytics {
     });
   }
 
+  // ─────────── Lives loop ───────────
+
+  /// Fired when a fresh-run start consumes one life. [remaining] is the
+  /// post-decrement balance so we can plot session-end at zero lives.
+  void livesConsumed(int remaining) =>
+      _log('lives_consumed', {'remaining': remaining});
+
+  /// Wallet refilled. [source] tags the route: `'rewarded_ad' | 'coins' |
+  /// 'iap_lives_refill' | 'iap_starter_bundle' | 'regen'`. [fromEmpty]
+  /// flags the high-intent rescue case.
+  void livesRefilled({required String source, required bool fromEmpty}) {
+    _log('lives_refilled', {
+      'source': source,
+      'from_empty': fromEmpty ? 1 : 0,
+    });
+  }
+
+  /// Out-of-lives sheet rendered. Pair with the refill event to compute
+  /// rescue-conversion rate per surface.
+  void outOfLivesShown() => _log('out_of_lives_shown');
+
+  // ─────────── Boosters ───────────
+
+  void boosterUsed(String kind) => _log('booster_used', {'kind': kind});
+
+  void boosterPurchased(
+      {required String kind, required String source, int? coinCost}) {
+    _log('booster_purchased', {
+      'kind': kind,
+      'source': source,
+      if (coinCost != null) 'coin_cost': coinCost,
+    });
+  }
+
+  // ─────────── Daily challenge / quests ───────────
+
+  void dailyChallengeStarted(String dayKey) =>
+      _log('daily_challenge_started', {'day_key': dayKey});
+
+  void dailyChallengeCompleted(String dayKey, int score) =>
+      _log('daily_challenge_completed', {'day_key': dayKey, 'score': score});
+
+  void questClaimed({required String template, required int reward}) {
+    _log('quest_claimed', {'template': template, 'reward': reward});
+  }
+
+  // ─────────── Curriculum ───────────
+
+  void modifierFirstSeen(String modifier) =>
+      _log('modifier_first_seen', {'modifier': modifier});
+
+  // ─────────── Starter bundle (limited-time first-day offer) ───────────
+
+  void starterBundleShown() => _log('starter_bundle_shown');
+  void starterBundlePurchased() => _log('starter_bundle_purchased');
+
+  // ─────────── Season Pass ───────────
+
+  void passXpEarned({required String source, required int amount}) =>
+      _log('pass_xp_earned', {'source': source, 'amount': amount});
+
+  void passTierReached(int tier) =>
+      _log('pass_tier_reached', {'tier': tier});
+
+  void passRewardClaimed({required int tier, required String track}) =>
+      _log('pass_reward_claimed', {'tier': tier, 'track': track});
+
+  void passPremiumActivated({required int retroTiers}) =>
+      _log('pass_premium_activated', {'retro_tiers': retroTiers});
+
   // ─────────── Settings / preferences ───────────
 
   void audioToggled(bool enabled) =>

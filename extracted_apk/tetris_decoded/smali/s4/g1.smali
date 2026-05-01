@@ -1,0 +1,26 @@
+.class public Ls4/g1;
+.super Ls4/f1;
+.source "r8-map-id-47767297403f0016e251dd886c9ae72b7f2fa0c009801022db6a6ea44697eb1e"
+
+
+# direct methods
+.method public constructor <init>()V
+    .locals 0
+
+    .line 1
+    invoke-direct {p0}, Ls4/f1;-><init>()V
+
+    .line 2
+    .line 3
+    .line 4
+    return-void
+.end method
+
+.method public constructor <init>(Ls4/w1;)V
+    .locals 0
+
+    .line 5
+    invoke-direct {p0, p1}, Ls4/f1;-><init>(Ls4/w1;)V
+
+    return-void
+.end method

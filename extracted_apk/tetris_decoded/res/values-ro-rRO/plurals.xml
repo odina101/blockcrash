@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="days">
+        <item quantity="one">%d zi</item>
+        <item quantity="few">%d zile</item>
+        <item quantity="other">%d zile</item>
+    </plurals>
+    <plurals name="hours">
+        <item quantity="one">%d oră</item>
+        <item quantity="few">%d ore</item>
+        <item quantity="other">%d ore</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="one">%d minut</item>
+        <item quantity="few">%d minute</item>
+        <item quantity="other">%d minute</item>
+    </plurals>
+    <plurals name="months">
+        <item quantity="one">%d lună</item>
+        <item quantity="few">%d luni</item>
+        <item quantity="other">%d luni</item>
+    </plurals>
+    <plurals name="published_hours">
+        <item quantity="one">Publicat %d acum o oră</item>
+        <item quantity="few">Publicat %d acum câteva ore</item>
+        <item quantity="other">Publicat %d acum câteva ore</item>
+    </plurals>
+    <plurals name="published_minutes">
+        <item quantity="one">Publicat %d acum un minut</item>
+        <item quantity="few">Publicat %d acum câteva minute</item>
+        <item quantity="other">Publicat %d acum câteva minute</item>
+    </plurals>
+    <plurals name="update_games_can_be_updated_body">
+        <item quantity="one">%s joc poate fi actualizat</item>
+        <item quantity="few">%s jocuri pot fi actualizate</item>
+        <item quantity="other">%s jocuri pot fi actualizate</item>
+    </plurals>
+    <plurals name="update_notification_title">
+        <item quantity="one">Ai %s actualizare disponibilă.</item>
+        <item quantity="few">Ai %s actualizări disponibile.</item>
+        <item quantity="other">Ai %s actualizări disponibile.</item>
+    </plurals>
+    <plurals name="weeks">
+        <item quantity="one">%d săptămână</item>
+        <item quantity="few">%d săptămâni</item>
+        <item quantity="other">%d săptămâni</item>
+    </plurals>
+</resources>

@@ -1,0 +1,28 @@
+.class public interface abstract Lja/c;
+.super Ljava/lang/Object;
+.source "r8-map-id-47767297403f0016e251dd886c9ae72b7f2fa0c009801022db6a6ea44697eb1e"
+
+
+# virtual methods
+.method public abstract a(Ljava/lang/String;Lbm/c;)Ljava/lang/Object;
+    .param p1    # Ljava/lang/String;
+        .annotation runtime Lno/t;
+            value = "country_code"
+        .end annotation
+    .end param
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Ljava/lang/String;",
+            "Lbm/c<",
+            "-",
+            "Lcm/aptoide/pt/play_and_earn/exchange/data/model/ExchangeResponseJson;",
+            ">;)",
+            "Ljava/lang/Object;"
+        }
+    .end annotation
+
+    .annotation runtime Lno/o;
+        value = "/api/exchange/"
+    .end annotation
+.end method

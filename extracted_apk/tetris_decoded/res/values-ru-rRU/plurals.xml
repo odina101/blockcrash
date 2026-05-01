@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="days">
+        <item quantity="one">%d день</item>
+        <item quantity="few">%d дни</item>
+        <item quantity="many">%d дни</item>
+        <item quantity="other">%d дни</item>
+    </plurals>
+    <plurals name="hours">
+        <item quantity="one">%d час</item>
+        <item quantity="few">%d часы</item>
+        <item quantity="many">%d часы</item>
+        <item quantity="other">%d часы</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="one">%d минута</item>
+        <item quantity="few">%d протоколы</item>
+        <item quantity="many">%d протоколы</item>
+        <item quantity="other">%d протоколы</item>
+    </plurals>
+    <plurals name="months">
+        <item quantity="one">%d месяц</item>
+        <item quantity="few">%d месяцы</item>
+        <item quantity="many">%d месяцы</item>
+        <item quantity="other">%d месяцы</item>
+    </plurals>
+    <plurals name="published_hours">
+        <item quantity="one">Опубликовано %d час назад</item>
+        <item quantity="few">Опубликовано %d часов назад</item>
+        <item quantity="many">Опубликовано %d часов назад</item>
+        <item quantity="other">Опубликовано %d часов назад</item>
+    </plurals>
+    <plurals name="published_minutes">
+        <item quantity="one">Опубликовано %d минуту назад</item>
+        <item quantity="few">Опубликовано %d минуты назад</item>
+        <item quantity="many">Опубликовано %d минуты назад</item>
+        <item quantity="other">Опубликовано %d минуты назад</item>
+    </plurals>
+    <plurals name="update_games_can_be_updated_body">
+        <item quantity="one">%s игра может быть обновлена</item>
+        <item quantity="few">%s игры могут быть обновлены</item>
+        <item quantity="many">%s игр может быть обновлено</item>
+        <item quantity="other">%s игр может быть обновлено</item>
+    </plurals>
+    <plurals name="update_notification_title">
+        <item quantity="one">У вас есть %s доступное обновление</item>
+        <item quantity="few">У вас есть %s доступных обновления</item>
+        <item quantity="many">У вас есть %s доступных обновлений</item>
+        <item quantity="other">У вас есть %s доступных обновлений</item>
+    </plurals>
+    <plurals name="weeks">
+        <item quantity="one">%d неделя</item>
+        <item quantity="few">%d недели</item>
+        <item quantity="many">%d недели</item>
+        <item quantity="other">%d недели</item>
+    </plurals>
+</resources>

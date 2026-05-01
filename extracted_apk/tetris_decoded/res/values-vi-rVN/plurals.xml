@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="days">
+        <item quantity="other">%d ngày</item>
+    </plurals>
+    <plurals name="hours">
+        <item quantity="other">%d giờ</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="other">%d phút</item>
+    </plurals>
+    <plurals name="months">
+        <item quantity="other">%d tháng</item>
+    </plurals>
+    <plurals name="published_hours">
+        <item quantity="other">Được đăng bởi %d giờ trước</item>
+    </plurals>
+    <plurals name="published_minutes">
+        <item quantity="other">Được đăng bởi %d phút trước</item>
+    </plurals>
+    <plurals name="update_games_can_be_updated_body">
+        <item quantity="other">%s trò chơi có thể được cập nhật</item>
+    </plurals>
+    <plurals name="update_notification_title">
+        <item quantity="other">Bạn có %s bản cập nhật khả dụng</item>
+    </plurals>
+    <plurals name="weeks">
+        <item quantity="other">%d tuần</item>
+    </plurals>
+</resources>

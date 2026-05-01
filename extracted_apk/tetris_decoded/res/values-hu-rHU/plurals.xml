@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="days">
+        <item quantity="one">%d nap</item>
+        <item quantity="other">%d napok</item>
+    </plurals>
+    <plurals name="hours">
+        <item quantity="one">%d óra</item>
+        <item quantity="other">%d órák</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="one">%d perc</item>
+        <item quantity="other">%d percek</item>
+    </plurals>
+    <plurals name="months">
+        <item quantity="one">%d hónap</item>
+        <item quantity="other">%d hónapok</item>
+    </plurals>
+    <plurals name="published_hours">
+        <item quantity="one">Közzététel %d órával ezelőtt</item>
+        <item quantity="other">%d órával ezelőtt publikálva</item>
+    </plurals>
+    <plurals name="published_minutes">
+        <item quantity="one">Közzététel %d perce</item>
+        <item quantity="other">%d perce</item>
+    </plurals>
+    <plurals name="update_games_can_be_updated_body">
+        <item quantity="one">%s játék frissíthető</item>
+        <item quantity="other">%s játék frissíthető</item>
+    </plurals>
+    <plurals name="update_notification_title">
+        <item quantity="one">%s frissítés érhető el</item>
+        <item quantity="other">%s frissítés érhető el</item>
+    </plurals>
+    <plurals name="weeks">
+        <item quantity="one">%d hét</item>
+        <item quantity="other">%d hetek</item>
+    </plurals>
+</resources>

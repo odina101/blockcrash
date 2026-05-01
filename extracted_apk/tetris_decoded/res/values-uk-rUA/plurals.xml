@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="days">
+        <item quantity="one">%d день</item>
+        <item quantity="few">%d дні</item>
+        <item quantity="many">%d дні</item>
+        <item quantity="other">%d дні</item>
+    </plurals>
+    <plurals name="hours">
+        <item quantity="one">%d година</item>
+        <item quantity="few">%d години</item>
+        <item quantity="many">%d години</item>
+        <item quantity="other">%d години</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="one">%d хвилина</item>
+        <item quantity="few">%d хвилини</item>
+        <item quantity="many">%d хвилини</item>
+        <item quantity="other">%d хвилини</item>
+    </plurals>
+    <plurals name="months">
+        <item quantity="one">%d місяць</item>
+        <item quantity="few">%d місяці</item>
+        <item quantity="many">%d місяці</item>
+        <item quantity="other">%d місяці</item>
+    </plurals>
+    <plurals name="published_hours">
+        <item quantity="one">Опубліковано %d годину тому</item>
+        <item quantity="few">Опубліковано %d годин тому</item>
+        <item quantity="many">Опубліковано %d годин тому</item>
+        <item quantity="other">Опубліковано %d годин тому</item>
+    </plurals>
+    <plurals name="published_minutes">
+        <item quantity="one">Опубліковано %d хвилину тому</item>
+        <item quantity="few">Опубліковано %d хвилин тому</item>
+        <item quantity="many">Опубліковано %d хвилин тому</item>
+        <item quantity="other">Опубліковано %d хвилин тому</item>
+    </plurals>
+    <plurals name="update_games_can_be_updated_body">
+        <item quantity="one">%s гра може бути оновлена</item>
+        <item quantity="few">%s гри можуть бути оновлені</item>
+        <item quantity="many">%s ігор можуть бути оновлені</item>
+        <item quantity="other">%s ігор можуть бути оновлені</item>
+    </plurals>
+    <plurals name="update_notification_title">
+        <item quantity="one">Доступно %s оновлення</item>
+        <item quantity="few">Доступно %s оновлення</item>
+        <item quantity="many">Доступно %s оновлень</item>
+        <item quantity="other">Доступно %s оновлень</item>
+    </plurals>
+    <plurals name="weeks">
+        <item quantity="one">%d тиждень</item>
+        <item quantity="few">%d тижні</item>
+        <item quantity="many">%d тижні</item>
+        <item quantity="other">%d тижні</item>
+    </plurals>
+</resources>

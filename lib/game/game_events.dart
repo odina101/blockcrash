@@ -59,3 +59,21 @@ class MilestoneReachedEvent extends GameEvent {
   final int section;
   const MilestoneReachedEvent(this.section);
 }
+
+/// Fires when a Gold Rush level is COMPLETED — the bonus coin grant is
+/// applied immediately and the UI shows a "+N🟡 GOLD!" celebration text.
+/// [bonusCoins] is the awarded amount based on the level's gold cell
+/// count (10 coins per gold cell). [bonusScore] mirrors that on the
+/// score side (25 score per gold cell).
+class GoldCellsFilledEvent extends GameEvent {
+  final int sectionNumber;
+  final int goldCellCount;
+  final int bonusCoins;
+  final int bonusScore;
+  const GoldCellsFilledEvent({
+    required this.sectionNumber,
+    required this.goldCellCount,
+    required this.bonusCoins,
+    required this.bonusScore,
+  });
+}

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="days">
+        <item quantity="one">%d ημέρα</item>
+        <item quantity="other">%d ημέρες</item>
+    </plurals>
+    <plurals name="hours">
+        <item quantity="one">%d ώρα</item>
+        <item quantity="other">%d ώρες</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="one">%d λεπτό</item>
+        <item quantity="other">%d λεπτά</item>
+    </plurals>
+    <plurals name="months">
+        <item quantity="one">%d μήνας</item>
+        <item quantity="other">%d μήνες</item>
+    </plurals>
+    <plurals name="published_hours">
+        <item quantity="one">Δημοσιεύθηκε %d ώρα πριν</item>
+        <item quantity="other">Δημοσιεύθηκε %d πριν από ώρες</item>
+    </plurals>
+    <plurals name="published_minutes">
+        <item quantity="one">Δημοσιεύθηκε %d πριν από ένα λεπτό</item>
+        <item quantity="other">Δημοσιεύθηκε %d λεπτά πριν</item>
+    </plurals>
+    <plurals name="update_games_can_be_updated_body">
+        <item quantity="one">%s παιχνίδι μπορεί να ενημερωθεί</item>
+        <item quantity="other">%s παιχνίδια μπορούν να ενημερωθούν</item>
+    </plurals>
+    <plurals name="update_notification_title">
+        <item quantity="one">Έχετε %s διαθέσιμη ενημέρωση</item>
+        <item quantity="other">Έχετε %s διαθέσιμες ενημερώσεις</item>
+    </plurals>
+    <plurals name="weeks">
+        <item quantity="one">%d εβδομάδα</item>
+        <item quantity="other">%d εβδομάδες</item>
+    </plurals>
+</resources>

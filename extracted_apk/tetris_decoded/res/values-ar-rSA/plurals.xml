@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="days">
+        <item quantity="zero">%d أيام</item>
+        <item quantity="one">%d يوم</item>
+        <item quantity="two">%d أيام</item>
+        <item quantity="few">%d أيام</item>
+        <item quantity="many">%d أيام</item>
+        <item quantity="other">%d أيام</item>
+    </plurals>
+    <plurals name="hours">
+        <item quantity="zero">%d ساعات</item>
+        <item quantity="one">%d ساعة</item>
+        <item quantity="two">%d ساعات</item>
+        <item quantity="few">%d ساعات</item>
+        <item quantity="many">%d ساعات</item>
+        <item quantity="other">%d ساعات</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="zero">%d دقائق</item>
+        <item quantity="one">%d دقيقة</item>
+        <item quantity="two">%d دقائق</item>
+        <item quantity="few">%d دقائق</item>
+        <item quantity="many">%d دقائق</item>
+        <item quantity="other">%d دقائق</item>
+    </plurals>
+    <plurals name="months">
+        <item quantity="zero">%d أشهر</item>
+        <item quantity="one">%d شهر</item>
+        <item quantity="two">%d أشهر</item>
+        <item quantity="few">%d أشهر</item>
+        <item quantity="many">%d أشهر</item>
+        <item quantity="other">%d أشهر</item>
+    </plurals>
+    <plurals name="published_hours">
+        <item quantity="zero">نُشر %d قبل ساعات</item>
+        <item quantity="one">نُشر %d قبل ساعة</item>
+        <item quantity="two">نُشر %d قبل ساعات</item>
+        <item quantity="few">نُشر %d قبل ساعات</item>
+        <item quantity="many">نُشر %d قبل ساعات</item>
+        <item quantity="other">نُشر %d قبل ساعات</item>
+    </plurals>
+    <plurals name="published_minutes">
+        <item quantity="zero">نُشر %d قبل دقائق</item>
+        <item quantity="one">نُشر %d قبل دقيقة</item>
+        <item quantity="two">نُشر %d قبل دقائق</item>
+        <item quantity="few">نُشر %d قبل دقائق</item>
+        <item quantity="many">نُشر %d قبل دقائق</item>
+        <item quantity="other">نُشر %d قبل دقائق</item>
+    </plurals>
+    <plurals name="update_games_can_be_updated_body">
+        <item quantity="zero">%s لعبة يمكن تحديثها</item>
+        <item quantity="one">%s لعبة يمكن تحديثها</item>
+        <item quantity="two">%s لعبتان يمكن تحديثهما</item>
+        <item quantity="few">%s ألعاب يمكن تحديثها</item>
+        <item quantity="many">%s لعبة يمكن تحديثها</item>
+        <item quantity="other">%s لعبة يمكن تحديثها</item>
+    </plurals>
+    <plurals name="update_notification_title">
+        <item quantity="zero">لديك %s تحديث متوفر</item>
+        <item quantity="one">لديك %s تحديث متوفر</item>
+        <item quantity="two">لديك %s تحديثان متوفران</item>
+        <item quantity="few">لديك %s تحديثات متوفرة</item>
+        <item quantity="many">لديك %s تحديثًا متوفرًا</item>
+        <item quantity="other">لديك %s تحديثًا متوفرًا</item>
+    </plurals>
+    <plurals name="weeks">
+        <item quantity="zero">%d أسابيع</item>
+        <item quantity="one">%d أسبوع</item>
+        <item quantity="two">%d أسابيع</item>
+        <item quantity="few">%d أسابيع</item>
+        <item quantity="many">%d أسابيع</item>
+        <item quantity="other">%d أسابيع</item>
+    </plurals>
+</resources>

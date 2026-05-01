@@ -7,13 +7,6 @@ import '../services/streak_service.dart';
 import 'casual_ui.dart';
 import 'shop_sheet.dart';
 
-/// Coin price for a single coin-funded continue. Tuned so the Day 1
-/// daily reward (50 coins) doesn't immediately let you continue —
-/// players need to play 2-3 days to earn one — but the Day 3+ reward
-/// (200+) puts continues in reach. Mirrors the price most casual
-/// puzzle games use for their currency-funded continue.
-const int _kContinueCoinCost = 100;
-
 class GameOverScreen extends StatelessWidget {
   final int score;
   final int highScore;
@@ -23,11 +16,19 @@ class GameOverScreen extends StatelessWidget {
   final VoidCallback onRestart;
   final VoidCallback onContinueWithAd;
 
-  /// Continue this run by spending [_kContinueCoinCost] coins from the
+  /// Coin price for the next coin-funded continue. Escalates per use
+  /// within a run (50 → 150 → 300 → cap). Null hides the button — used
+  /// when the player has hit the per-run continue cap.
+  final int? continueCoinCost;
+
+  /// Whether the rewarded-ad continue is still on offer for this run.
+  /// We cap at 2 ad-watches/run to avoid reward fatigue.
+  final bool adContinueAvailable;
+
+  /// Continue this run by spending [continueCoinCost] coins from the
   /// streak wallet. Caller is responsible for the actual debit + the
   /// `game.continueCurrentRun()` call — this widget just exposes the
-  /// button. Null hides the button entirely (e.g. on platforms without
-  /// the streak wallet wired up).
+  /// button.
   final Future<void> Function()? onContinueWithCoins;
 
   const GameOverScreen({
@@ -39,6 +40,8 @@ class GameOverScreen extends StatelessWidget {
     required this.checkpointSection,
     required this.onRestart,
     required this.onContinueWithAd,
+    required this.continueCoinCost,
+    required this.adContinueAvailable,
     this.onContinueWithCoins,
   });
 
@@ -171,52 +174,43 @@ class GameOverScreen extends StatelessWidget {
                       const SizedBox(height: 14),
                       // Primary CTA: watch an ad to keep playing THIS
                       // run — tray gets refilled, grid state is preserved,
-                      // score carries on. Always rendered so the slot is
-                      // visible; falls back to a "Loading…" disabled state
-                      // when the rewarded ad isn't in memory yet, which
-                      // also kicks a forced reload via the parent screen.
-                      Consumer<AdService>(
-                        builder: (context, ads, _) {
-                          // The button always reads "Watch Video to
-                          // Continue" — the player should never see the
-                          // ad-loading machinery. While the ad is in
-                          // flight we keep the button enabled and just
-                          // swap to a spinner-style icon, and pressing
-                          // it queues an auto-show when the ad lands.
-                          final pending = ads.rewardedQueued;
-                          final waitingForAd = !ads.rewardedReady &&
-                              (ads.rewardedLoading || pending);
-                          return Column(
-                            children: [
-                              CasualButton(
-                                style: CasualButtonStyle.green,
-                                icon: waitingForAd
-                                    ? Icons.hourglass_top_rounded
-                                    : Icons.play_circle_fill_rounded,
-                                label: waitingForAd
-                                    ? 'Loading…'
-                                    : 'Watch Ad to Continue',
-                                width: double.infinity,
-                                height: 62,
-                                fontSize: 19,
-                                iconSize: 28,
-                                onPressed: onContinueWithAd,
-                              ),
-                              const SizedBox(height: 10),
-                            ],
-                          );
-                        },
-                      ),
-                      // Secondary alt-path: spend coins for a continue. Lets
-                      // players who don't want to watch an ad (or already
-                      // watched one this run) still rescue the run, and
-                      // gives the daily reward + level-complete coins a
-                      // concrete reason to exist.
-                      if (onContinueWithCoins != null)
+                      // score carries on. Hidden when the per-run ad cap
+                      // has been hit so we don't push the player into
+                      // reward fatigue.
+                      if (adContinueAvailable)
+                        Consumer<AdService>(
+                          builder: (context, ads, _) {
+                            final pending = ads.rewardedQueued;
+                            final waitingForAd = !ads.rewardedReady &&
+                                (ads.rewardedLoading || pending);
+                            return Column(
+                              children: [
+                                CasualButton(
+                                  style: CasualButtonStyle.green,
+                                  icon: waitingForAd
+                                      ? Icons.hourglass_top_rounded
+                                      : Icons.play_circle_fill_rounded,
+                                  label: waitingForAd
+                                      ? 'Loading…'
+                                      : 'Watch Ad to Continue',
+                                  width: double.infinity,
+                                  height: 62,
+                                  fontSize: 19,
+                                  iconSize: 28,
+                                  onPressed: onContinueWithAd,
+                                ),
+                                const SizedBox(height: 10),
+                              ],
+                            );
+                          },
+                        ),
+                      // Secondary alt-path: spend coins for a continue.
+                      // Cost escalates per use within a run (50/150/300).
+                      if (onContinueWithCoins != null && continueCoinCost != null)
                         Consumer<StreakService>(
                           builder: (context, streak, _) {
-                            final canAfford =
-                                streak.coins >= _kContinueCoinCost;
+                            final cost = continueCoinCost!;
+                            final canAfford = streak.coins >= cost;
                             return Padding(
                               padding: const EdgeInsets.only(bottom: 10),
                               child: Opacity(
@@ -225,8 +219,8 @@ class GameOverScreen extends StatelessWidget {
                                   style: CasualButtonStyle.yellow,
                                   icon: Icons.monetization_on_rounded,
                                   label: canAfford
-                                      ? 'Continue · $_kContinueCoinCost 🪙'
-                                      : 'Need $_kContinueCoinCost 🪙 (you have ${streak.coins})',
+                                      ? 'Continue · $cost 🪙'
+                                      : 'Need $cost 🪙 (you have ${streak.coins})',
                                   width: double.infinity,
                                   height: 56,
                                   fontSize: 16,

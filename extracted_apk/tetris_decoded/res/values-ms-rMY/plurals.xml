@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="days">
+        <item quantity="other">%d days</item>
+    </plurals>
+    <plurals name="hours">
+        <item quantity="other">%d hours</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <plurals name="months">
+        <item quantity="other">%d months</item>
+    </plurals>
+    <plurals name="published_hours">
+        <item quantity="other">Published %d hours ago</item>
+    </plurals>
+    <plurals name="published_minutes">
+        <item quantity="other">Published %d minutes ago</item>
+    </plurals>
+    <plurals name="update_games_can_be_updated_body">
+        <item quantity="other">%s permainan boleh dikemas kini</item>
+    </plurals>
+    <plurals name="update_notification_title">
+        <item quantity="other">Anda ada %s kemas kini tersedia</item>
+    </plurals>
+    <plurals name="weeks">
+        <item quantity="other">%d weeks</item>
+    </plurals>
+</resources>
