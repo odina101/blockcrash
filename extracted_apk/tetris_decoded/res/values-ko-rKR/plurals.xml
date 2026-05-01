@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="days">
+        <item quantity="other">%d 날들</item>
+    </plurals>
+    <plurals name="hours">
+        <item quantity="other">%d 시간</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="other">%d 분</item>
+    </plurals>
+    <plurals name="months">
+        <item quantity="other">%d 개월</item>
+    </plurals>
+    <plurals name="published_hours">
+        <item quantity="other">게시됨 %d 시간 전</item>
+    </plurals>
+    <plurals name="published_minutes">
+        <item quantity="other">게시됨 %d 분 전</item>
+    </plurals>
+    <plurals name="update_games_can_be_updated_body">
+        <item quantity="other">%s 게임은 업데이트 할 수 있습니다</item>
+    </plurals>
+    <plurals name="update_notification_title">
+        <item quantity="other">사용가능한 업데이트 %s</item>
+    </plurals>
+    <plurals name="weeks">
+        <item quantity="other">%d 주</item>
+    </plurals>
+</resources>

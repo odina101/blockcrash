@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../services/iap_service.dart';
+import 'pass_sheet.dart';
 
 /// Modal bottom sheet showing IAP options. Each row maps to an
 /// [IapProducts] SKU. The starter bundle is pinned at the top with a
@@ -87,9 +88,29 @@ class _Catalog extends StatelessWidget {
     final large = iap.productFor(IapProducts.coinsLarge);
     final lives = iap.productFor(IapProducts.livesRefill);
     final starter = iap.productFor(IapProducts.starterBundle);
+    final passPremium = iap.productFor(IapProducts.passPremiumSeasonal);
 
     return Column(
       children: [
+        // Season Pass entry — links to the pass sheet, which in turn
+        // surfaces the premium upgrade CTA. Players can also tap the
+        // tile here to upgrade directly.
+        Builder(builder: (sheetContext) {
+          return _ProductTile(
+            title: 'Season Pass',
+            subtitle:
+                '30 tiers of rewards. Tap to view track + claim free rewards.',
+            price: passPremium?.price ?? 'View',
+            icon: Icons.emoji_events_rounded,
+            enabled: true,
+            loading: false,
+            onTap: () {
+              Navigator.of(sheetContext).maybePop();
+              PassSheet.show(sheetContext);
+            },
+          );
+        }),
+        const SizedBox(height: 12),
         if (showStarter)
           _ProductTile(
             title: 'Starter Bundle',

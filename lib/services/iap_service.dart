@@ -24,6 +24,9 @@ class IapProducts {
   // First-day-only bundle. Best value; gates progression for D0 conversion.
   // Granting awards: 1500 coins + full lives + 1 of each booster.
   static const String starterBundle = 'starter_bundle';
+  // Seasonal premium pass — unlocks the premium reward track on the
+  // 30-tier season pass + retro-grants any tiers already cleared.
+  static const String passPremiumSeasonal = 'pass_premium_seasonal';
 
   static const Set<String> allIds = {
     removeAds,
@@ -32,6 +35,7 @@ class IapProducts {
     coinsLarge,
     livesRefill,
     starterBundle,
+    passPremiumSeasonal,
   };
 
   /// Coin grant per pack — used by the entitlement step.
@@ -61,11 +65,13 @@ class IapEntitlements {
   final Future<void> Function(int coins, String source) grantCoins;
   final Future<void> Function(int lives, String source) grantLives;
   final Future<void> Function(String source) grantStarterBoosters;
+  final Future<void> Function() activatePassPremium;
 
   const IapEntitlements({
     required this.grantCoins,
     required this.grantLives,
     required this.grantStarterBoosters,
+    required this.activatePassPremium,
   });
 }
 
@@ -292,6 +298,8 @@ class IapService extends ChangeNotifier {
         }
       } else if (id == IapProducts.livesRefill) {
         if (ent != null) await ent.grantLives(8, 'iap_lives_refill');
+      } else if (id == IapProducts.passPremiumSeasonal) {
+        if (ent != null) await ent.activatePassPremium();
       } else if (IapProducts.coinGrants.containsKey(id)) {
         if (ent != null) {
           await ent.grantCoins(IapProducts.coinGrants[id]!, 'iap_$id');

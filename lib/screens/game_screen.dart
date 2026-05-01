@@ -18,6 +18,7 @@ import '../services/audio_service.dart';
 import '../services/booster_service.dart';
 import '../services/lives_service.dart';
 import '../services/notification_service.dart';
+import '../services/pass_service.dart';
 import '../services/quest_service.dart';
 import '../services/streak_service.dart';
 import '../models/piece_def.dart';
@@ -135,6 +136,7 @@ class _GameScreenState extends State<GameScreen>
     // back into `context` after a frame boundary.
     final streak = context.read<StreakService>();
     final quests = context.read<QuestService>();
+    final pass = context.read<PassService>();
     final mediaSize = MediaQuery.sizeOf(context);
 
     _eventSub = game.events.listen((event) async {
@@ -169,6 +171,9 @@ class _GameScreenState extends State<GameScreen>
           Analytics.instance.levelComplete(event.sectionNumber);
           quests.recordLevelComplete(event.sectionNumber);
           quests.recordRunScore(game.scoreSystem.score);
+          // Pass XP — every level completion contributes to the season
+          // pass track. Checkpoint levels grant a bonus.
+          pass.recordLevelComplete(event.sectionNumber);
           // Wallet grant: coins are now ONLY paid out on checkpoint
           // levels (every 5th). The previous "10 + level*2 per level"
           // model inflated wallets to 2.5k+ per run — coins lost all
@@ -601,11 +606,13 @@ class _GameScreenState extends State<GameScreen>
 
             final safeTop = mq.padding.top;
             final safeBottom = mq.padding.bottom;
-            // HUD now hosts the LivesHud + StreakHud + QuestChip strip
-            // beneath the score row, so it's taller than the original
-            // 80px score-only design. 132 fits all 3 chips on narrow
-            // phones without overlapping the playable grid.
-            const hudHeight = 132.0;
+            // HUD hosts the score row + LivesHud + StreakHud + QuestChip
+            // strip. On narrow phones the chip strip wraps to 2 rows, so
+            // we reserve enough room for: safeTop padding (handled in
+            // hudInset below), ~50px score row, and up to 2 wrapped chip
+            // rows of ~32px each, plus safety margin. 180 covers iPhone
+            // SE-class screens without overlapping the grid.
+            const hudHeight = 180.0;
             // Tray section now also hosts the BoosterBar above it (~46px
             // including padding), so we reserve extra room or the bottom
             // row of the grid gets overlapped.

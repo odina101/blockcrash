@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="days">
+        <item quantity="other">%d 日子</item>
+    </plurals>
+    <plurals name="hours">
+        <item quantity="other">%d 小时</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="other">%d 会议记录</item>
+    </plurals>
+    <plurals name="months">
+        <item quantity="other">%d 数月</item>
+    </plurals>
+    <plurals name="published_hours">
+        <item quantity="other">%d 小时前发布</item>
+    </plurals>
+    <plurals name="published_minutes">
+        <item quantity="other">%d 发布于 几分钟前</item>
+    </plurals>
+    <plurals name="update_games_can_be_updated_body">
+        <item quantity="other">%s 款游戏可进行更新</item>
+    </plurals>
+    <plurals name="update_notification_title">
+        <item quantity="other">您有 %s 个可用更新</item>
+    </plurals>
+    <plurals name="weeks">
+        <item quantity="other">%d 几周</item>
+    </plurals>
+</resources>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="days">
+        <item quantity="one">%d gün</item>
+        <item quantity="other">%d günler</item>
+    </plurals>
+    <plurals name="hours">
+        <item quantity="one">%d saat</item>
+        <item quantity="other">%d saat</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="one">%d dakika</item>
+        <item quantity="other">%d dakikalar</item>
+    </plurals>
+    <plurals name="months">
+        <item quantity="one">%d ay</item>
+        <item quantity="other">%d aylar</item>
+    </plurals>
+    <plurals name="published_hours">
+        <item quantity="one">%d saat önce yayınlandı</item>
+        <item quantity="other">%d saat önce yayınlandı</item>
+    </plurals>
+    <plurals name="published_minutes">
+        <item quantity="one">%d dakika önce yayınlandı</item>
+        <item quantity="other">%d dakika önce yayınlandı</item>
+    </plurals>
+    <plurals name="update_games_can_be_updated_body">
+        <item quantity="one">%s oyun güncellenebilir</item>
+        <item quantity="other">%s oyun güncellenebilir</item>
+    </plurals>
+    <plurals name="update_notification_title">
+        <item quantity="one">%s güncellemen mevcut</item>
+        <item quantity="other">%s güncellemen mevcut</item>
+    </plurals>
+    <plurals name="weeks">
+        <item quantity="one">%d hafta</item>
+        <item quantity="other">%d haftalar</item>
+    </plurals>
+</resources>

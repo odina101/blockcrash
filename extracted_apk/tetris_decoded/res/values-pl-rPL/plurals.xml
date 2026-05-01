@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="days">
+        <item quantity="one">%d dzień</item>
+        <item quantity="few">%d dni</item>
+        <item quantity="many">%d dni</item>
+        <item quantity="other">%d dni</item>
+    </plurals>
+    <plurals name="hours">
+        <item quantity="one">%d godzina</item>
+        <item quantity="few">%d godziny</item>
+        <item quantity="many">%d godziny</item>
+        <item quantity="other">%d godziny</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="one">%d minuta</item>
+        <item quantity="few">%d protokoły</item>
+        <item quantity="many">%d protokoły</item>
+        <item quantity="other">%d protokoły</item>
+    </plurals>
+    <plurals name="months">
+        <item quantity="one">%d miesiąc</item>
+        <item quantity="few">%d miesiące</item>
+        <item quantity="many">%d miesiące</item>
+        <item quantity="other">%d miesiące</item>
+    </plurals>
+    <plurals name="published_hours">
+        <item quantity="one">Opublikowano %d godzinę temu</item>
+        <item quantity="few">Opublikowano %d godzin temu</item>
+        <item quantity="many">Opublikowano %d godzin temu</item>
+        <item quantity="other">Opublikowano %d godzin temu</item>
+    </plurals>
+    <plurals name="published_minutes">
+        <item quantity="one">Opublikowano %d minutę temu</item>
+        <item quantity="few">Opublikowano %d minuty temu</item>
+        <item quantity="many">Opublikowano %d minuty temu</item>
+        <item quantity="other">Opublikowano %d minuty temu</item>
+    </plurals>
+    <plurals name="update_games_can_be_updated_body">
+        <item quantity="one">%s gra może być aktualizowana</item>
+        <item quantity="few">%s gry mogą być aktualizowane</item>
+        <item quantity="many">%s gry mogą być aktualizowane</item>
+        <item quantity="other">%s gry mogą być aktualizowane</item>
+    </plurals>
+    <plurals name="update_notification_title">
+        <item quantity="one">Dostępna jest aktualizacja %s</item>
+        <item quantity="few">Dostępne są aktualizacje %s</item>
+        <item quantity="many">Dostępne są aktualizacje %s</item>
+        <item quantity="other">Dostępne są aktualizacje %s</item>
+    </plurals>
+    <plurals name="weeks">
+        <item quantity="one">%d tydzień</item>
+        <item quantity="few">%d tygodnie</item>
+        <item quantity="many">%d tygodnie</item>
+        <item quantity="other">%d tygodnie</item>
+    </plurals>
+</resources>

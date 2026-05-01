@@ -20,6 +20,7 @@ import 'services/haptic_service.dart';
 import 'services/iap_service.dart';
 import 'services/lives_service.dart';
 import 'services/notification_service.dart';
+import 'services/pass_service.dart';
 import 'services/quest_service.dart';
 import 'services/sprite_cache.dart';
 import 'services/streak_service.dart';
@@ -52,6 +53,7 @@ Future<void> main() async {
   await livesBootstrap.loadPersistent();
   await boosterBootstrap.loadPersistent();
   await questsBootstrap.loadPersistent();
+  await passBootstrap.loadPersistent();
   // Bump session-count quest the moment we're sure the user has opened
   // the app today.
   await questsBootstrap.recordSessionStart();
@@ -72,6 +74,7 @@ final StreakService streakBootstrap = StreakService();
 final LivesService livesBootstrap = LivesService();
 final BoosterService boosterBootstrap = BoosterService();
 final QuestService questsBootstrap = QuestService(streakBootstrap);
+final PassService passBootstrap = PassService(streakBootstrap);
 
 class BlockBlastApp extends StatelessWidget {
   const BlockBlastApp({super.key});
@@ -93,6 +96,7 @@ class BlockBlastApp extends StatelessWidget {
         ChangeNotifierProvider<LivesService>.value(value: livesBootstrap),
         ChangeNotifierProvider<BoosterService>.value(value: boosterBootstrap),
         ChangeNotifierProvider<QuestService>.value(value: questsBootstrap),
+        ChangeNotifierProvider<PassService>.value(value: passBootstrap),
         // IapService must come BEFORE AdService so AdService can read
         // adsRemoved on construction (the ProxyProvider below wires the
         // dependency).
@@ -120,6 +124,9 @@ class BlockBlastApp extends StatelessWidget {
                       source: src);
                   await boosterBootstrap.grant(BoosterKind.hint, 1,
                       source: src);
+                },
+                activatePassPremium: () async {
+                  await passBootstrap.activatePremium();
                 },
               ),
             );

@@ -332,6 +332,20 @@ class Analytics {
   void starterBundleShown() => _log('starter_bundle_shown');
   void starterBundlePurchased() => _log('starter_bundle_purchased');
 
+  // ─────────── Season Pass ───────────
+
+  void passXpEarned({required String source, required int amount}) =>
+      _log('pass_xp_earned', {'source': source, 'amount': amount});
+
+  void passTierReached(int tier) =>
+      _log('pass_tier_reached', {'tier': tier});
+
+  void passRewardClaimed({required int tier, required String track}) =>
+      _log('pass_reward_claimed', {'tier': tier, 'track': track});
+
+  void passPremiumActivated({required int retroTiers}) =>
+      _log('pass_premium_activated', {'retro_tiers': retroTiers});
+
   // ─────────── Settings / preferences ───────────
 
   void audioToggled(bool enabled) =>
