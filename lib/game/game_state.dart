@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../models/cell.dart';
 import '../models/grid_state.dart';
 import '../models/piece_def.dart';
 import '../models/section.dart';
@@ -28,6 +29,20 @@ class GameState extends ChangeNotifier {
   final SectionGenerator _sectionGen = SectionGenerator();
   final ScoreSystem scoreSystem = ScoreSystem();
   bool isGameOver = false;
+
+  /// How many paid (coin / ad / lives) continues have been used in the
+  /// CURRENT run. Resets on newGame. Drives the escalating cost curve in
+  /// `nextContinueCost` and the `freeAdContinueAvailable` gate so the
+  /// rewarded ad isn't a bottomless rescue.
+  int continuesUsedThisRun = 0;
+
+  /// Hard cap on paid (coin) continues per run. Beyond this, the coin
+  /// continue button hides; the player either ad-watches or restarts.
+  static const int kMaxCoinContinuesPerRun = 3;
+
+  /// Free rewarded-ad continues per run. After this is exhausted, the
+  /// rewarded button is hidden too — ad fatigue is the failure mode here.
+  static const int kMaxAdContinuesPerRun = 2;
 
   /// Locks input during the section-complete scroll animation.
   bool isAdvancing = false;
@@ -204,6 +219,7 @@ class GameState extends ChangeNotifier {
     scoreSystem.reset();
     isGameOver = false;
     isAdvancing = false;
+    continuesUsedThisRun = 0;
     _initFreshRoad(startSection: scoreSystem.checkpointSection);
     _events.add(const NewGameEvent());
     notifyListeners();
@@ -216,9 +232,78 @@ class GameState extends ChangeNotifier {
   void continueCurrentRun() {
     if (!isGameOver) return;
     isGameOver = false;
+    continuesUsedThisRun++;
     _refillTray();
     _events.add(const NewGameEvent());
     notifyListeners();
+  }
+
+  /// Coin price for the next continue, escalating per use within the run.
+  /// Returns null when the per-run cap is hit (UI hides the button).
+  int? get nextContinueCost {
+    if (continuesUsedThisRun >= kMaxCoinContinuesPerRun) return null;
+    const ladder = [50, 150, 300];
+    return ladder[continuesUsedThisRun.clamp(0, ladder.length - 1)];
+  }
+
+  /// True when the rewarded-ad continue is still on offer for this run.
+  /// Caps prevent rewarded-ad fatigue (player ad-watches forever).
+  bool get adContinueAvailable =>
+      continuesUsedThisRun < kMaxAdContinuesPerRun;
+
+  // ─────────── Booster actions ───────────
+
+  /// Replace the current tray of three with a fresh triple. Used by the
+  /// "Swap" booster. No-op when the tray is empty (about to refill on its
+  /// own anyway) or during the section-advance scroll animation.
+  bool swapTray() {
+    if (isGameOver || isAdvancing) return false;
+    _refillTray();
+    _checkGameOver();
+    notifyListeners();
+    return true;
+  }
+
+  /// Clear a single filled cell at (col, row). Used by the "Hammer" booster.
+  /// Returns true if a cell was actually cleared. Re-runs the game-over
+  /// check because removing a blocker can re-open valid placements.
+  bool applyHammer(int col, int row) {
+    if (isGameOver || isAdvancing) return false;
+    if (!currentGrid.inBounds(col, row)) return false;
+    if (!currentGrid.isPlayable(col, row)) return false;
+    final cur = currentGrid.at(col, row);
+    if (!cur.filled) return false;
+    final newRows = [
+      for (final r in currentGrid.cells) [...r],
+    ];
+    newRows[row][col] = Cell.empty;
+    grids[currentIndex] = GridState(
+      width: currentGrid.width,
+      height: currentGrid.height,
+      cells: newRows,
+      playable: currentGrid.playable,
+    );
+    _checkGameOver();
+    notifyListeners();
+    return true;
+  }
+
+  /// Find any valid placement for the first non-null tray piece.
+  /// Returns (trayIndex, col, row) or null if nothing fits — used by the
+  /// "Hint" booster to highlight a known-good move.
+  ({int trayIndex, int col, int row})? findHintMove() {
+    for (var i = 0; i < tray.length; i++) {
+      final p = tray[i];
+      if (p == null) continue;
+      for (var r = 0; r <= currentGrid.height - p.bboxH; r++) {
+        for (var c = 0; c <= currentGrid.width - p.bboxW; c++) {
+          if (canPlace(currentGrid, p, c, r)) {
+            return (trayIndex: i, col: c, row: r);
+          }
+        }
+      }
+    }
+    return null;
   }
 
   /// ────────── Rewind-to-checkpoint flow ──────────

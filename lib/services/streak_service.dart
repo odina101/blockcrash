@@ -109,19 +109,19 @@ class StreakService extends ChangeNotifier {
   int get nextRewardAmount => _rewardForStreak(streak == 0 ? 1 : streak);
 
   static int _rewardForStreak(int day) {
-    // Hand-tuned curve: day 1 → 50, doubles every few days, caps at 1000
-    // for day 30+. Players see it as "the rewards keep getting better the
-    // longer you stick around."
-    if (day <= 1) return 50;
-    if (day == 2) return 75;
-    if (day == 3) return 100;
-    if (day == 4) return 150;
-    if (day == 5) return 200;
-    if (day == 6) return 300;
-    if (day == 7) return 500;
-    if (day < 14) return 600;
-    if (day < 30) return 800;
-    return 1000;
+    // Flatter curve than the original (which capped at 1000) — daily
+    // reward should be a steady drip, not the bank. Coin packs and the
+    // lives loop are the new monetisation surface; a 1000-coin daily
+    // grant trivialised continues at 100 coins each. Cap at 400.
+    if (day <= 1) return 25;
+    if (day == 2) return 40;
+    if (day == 3) return 60;
+    if (day == 4) return 80;
+    if (day == 5) return 100;
+    if (day == 6) return 150;
+    if (day == 7) return 250;
+    if (day < 14) return 300;
+    return 400;
   }
 
   /// Grant today's reward and return the amount granted. Idempotent —
