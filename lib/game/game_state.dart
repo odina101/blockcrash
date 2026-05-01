@@ -30,11 +30,15 @@ class GameState extends ChangeNotifier {
   final ScoreSystem scoreSystem = ScoreSystem();
   bool isGameOver = false;
 
-  /// How many paid (coin / ad / lives) continues have been used in the
-  /// CURRENT run. Resets on newGame. Drives the escalating cost curve in
-  /// `nextContinueCost` and the `freeAdContinueAvailable` gate so the
-  /// rewarded ad isn't a bottomless rescue.
-  int continuesUsedThisRun = 0;
+  /// How many COIN continues have been used in the current run. Resets
+  /// on newGame. Drives the 50/150/300 escalating coin cost ladder.
+  int coinContinuesUsedThisRun = 0;
+
+  /// How many REWARDED-AD continues have been used in the current run.
+  /// Tracked separately so a player who used 2 coin continues can still
+  /// watch a rescue ad — the cap is about ad-watch fatigue, not total
+  /// rescues.
+  int adContinuesUsedThisRun = 0;
 
   /// Hard cap on paid (coin) continues per run. Beyond this, the coin
   /// continue button hides; the player either ad-watches or restarts.
@@ -219,20 +223,24 @@ class GameState extends ChangeNotifier {
     scoreSystem.reset();
     isGameOver = false;
     isAdvancing = false;
-    continuesUsedThisRun = 0;
+    coinContinuesUsedThisRun = 0;
+    adContinuesUsedThisRun = 0;
     _initFreshRoad(startSection: scoreSystem.checkpointSection);
     _events.add(const NewGameEvent());
     notifyListeners();
   }
 
-  /// Continue the current run (post–game-over) without losing progress:
-  /// keeps the current level's grid state, keeps the score, just clears
-  /// the game-over flag and refills the tray with a fresh triple so the
-  /// player can keep playing. Used by the "watch ad to continue" reward.
-  void continueCurrentRun() {
+  /// Continue the current run (post–game-over) without losing progress.
+  /// [viaAd] tags which counter to increment so the cost ladder and the
+  /// per-run ad cap are tracked independently.
+  void continueCurrentRun({bool viaAd = false}) {
     if (!isGameOver) return;
     isGameOver = false;
-    continuesUsedThisRun++;
+    if (viaAd) {
+      adContinuesUsedThisRun++;
+    } else {
+      coinContinuesUsedThisRun++;
+    }
     _refillTray();
     _events.add(const NewGameEvent());
     notifyListeners();
@@ -241,15 +249,15 @@ class GameState extends ChangeNotifier {
   /// Coin price for the next continue, escalating per use within the run.
   /// Returns null when the per-run cap is hit (UI hides the button).
   int? get nextContinueCost {
-    if (continuesUsedThisRun >= kMaxCoinContinuesPerRun) return null;
+    if (coinContinuesUsedThisRun >= kMaxCoinContinuesPerRun) return null;
     const ladder = [50, 150, 300];
-    return ladder[continuesUsedThisRun.clamp(0, ladder.length - 1)];
+    return ladder[coinContinuesUsedThisRun.clamp(0, ladder.length - 1)];
   }
 
   /// True when the rewarded-ad continue is still on offer for this run.
   /// Caps prevent rewarded-ad fatigue (player ad-watches forever).
   bool get adContinueAvailable =>
-      continuesUsedThisRun < kMaxAdContinuesPerRun;
+      adContinuesUsedThisRun < kMaxAdContinuesPerRun;
 
   // ─────────── Booster actions ───────────
 

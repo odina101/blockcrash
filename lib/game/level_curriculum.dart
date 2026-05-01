@@ -92,3 +92,56 @@ bool shouldShowMissionCard(int level) {
   if (level % 10 == 0) return true;
   return false;
 }
+
+// ────────────────────────── Gold Rush mechanic ──────────────────────────
+//
+// Phase 3 enhancement: every 4th non-checkpoint level becomes a "Gold
+// Rush" with 2-3 gold-target cells. Filling all of them on the way to
+// completing the section grants bonus coins and bonus score.
+//
+// We keep the data flat — `isGoldRushLevel(level)` decides which levels
+// qualify, `goldRushCellCount(level)` decides how many gold cells the
+// section should contain. The actual cell positions are mutated by the
+// painter / placement engine in a later iteration; for now the bonus
+// fires on section complete based on cell count alone, which preserves
+// the player-perceptible "GOLD RUSH" beat without touching Section/Cell.
+
+/// True when [level] is a Gold Rush level: every 4th non-checkpoint level
+/// (4, 8, 12, 16, 24, 28, 32, ... — skips multiples of 5 because those
+/// are checkpoints). Starts at level 4 so the first Gold Rush hits
+/// before the player has memorised "every level is the same."
+bool isGoldRushLevel(int level) {
+  if (level <= 0) return false;
+  if (level % 5 == 0) return false; // checkpoint takes priority
+  return level % 4 == 0;
+}
+
+/// Number of gold cells for [level]. Scales 2 → 3 around level 16 so
+/// late-game gold rushes feel meaningfully bigger.
+int goldRushCellCount(int level) {
+  if (!isGoldRushLevel(level)) return 0;
+  return level >= 16 ? 3 : 2;
+}
+
+/// Bonus coin grant for completing a gold rush level — 10 coins per gold
+/// cell (Phase 3 spec).
+int goldRushCoinBonus(int level) => goldRushCellCount(level) * 10;
+
+/// Bonus score grant for completing a gold rush level — 25 score per
+/// gold cell (Phase 3 spec).
+int goldRushScoreBonus(int level) => goldRushCellCount(level) * 25;
+
+/// The dedicated Gold Rush theme used by the mission card. Falls back to
+/// the regular [themeForLevel] when [level] isn't a gold rush.
+const LevelTheme goldRushTheme = LevelTheme(
+  title: 'GOLD RUSH',
+  subtitle: 'Bonus coins on completion.',
+  emoji: '🥇',
+);
+
+/// Pick the right theme for [level], routing gold rush levels to the
+/// dedicated banner. Checkpoint priority is preserved by [themeForLevel].
+LevelTheme themeForLevelWithModifiers(int level) {
+  if (isGoldRushLevel(level)) return goldRushTheme;
+  return themeForLevel(level);
+}

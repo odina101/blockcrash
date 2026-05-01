@@ -36,7 +36,10 @@ class _MissionCardState extends State<MissionCard>
 
   @override
   Widget build(BuildContext context) {
-    final theme = themeForLevel(widget.level);
+    // Use the modifier-aware theme picker so Gold Rush levels show the
+    // dedicated "🥇 GOLD RUSH" banner instead of the generic per-level
+    // theme.
+    final theme = themeForLevelWithModifiers(widget.level);
     return AnimatedBuilder(
       animation: _ctrl,
       builder: (context, _) {

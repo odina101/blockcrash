@@ -180,6 +180,18 @@ class _GameScreenState extends State<GameScreen>
             streak.addCoins(coinReward,
                 source: 'checkpoint_${event.sectionNumber}');
           }
+          // Phase 3 Gold Rush: every 4th non-checkpoint level grants a
+          // bonus coin payout + floating "+N🟡 GOLD!" celebration.
+          if (isGoldRushLevel(event.sectionNumber)) {
+            final goldCoins = goldRushCoinBonus(event.sectionNumber);
+            streak.addCoins(goldCoins,
+                source: 'gold_rush_${event.sectionNumber}');
+            _floatKey.currentState?.push(
+              text: '+$goldCoins🟡 GOLD!',
+              color: const Color(0xFFFFD060),
+              fontSize: 30,
+            );
+          }
           audio.playLevelUp();
           // Escalating combo SFX based on section number — every 5th section
           // gets a bigger sound, every 10th the huge one.
@@ -401,6 +413,16 @@ class _GameScreenState extends State<GameScreen>
             fontSize: 22,
           );
           break;
+        case GoldCellsFilledEvent():
+          // Phase 3 Gold Rush completion celebration. The bonus coins
+          // were already credited by the section-complete handler; here
+          // we just push the floating "+N🟡 GOLD!" cue.
+          _floatKey.currentState?.push(
+            text: '+${event.bonusCoins}🟡 GOLD!',
+            color: const Color(0xFFFFD060),
+            fontSize: 30,
+          );
+          break;
       }
     });
   }
@@ -579,8 +601,15 @@ class _GameScreenState extends State<GameScreen>
 
             final safeTop = mq.padding.top;
             final safeBottom = mq.padding.bottom;
-            const hudHeight = 80.0;
-            final trayHeight = _cellSize * 4.4 + 16.0;
+            // HUD now hosts the LivesHud + StreakHud + QuestChip strip
+            // beneath the score row, so it's taller than the original
+            // 80px score-only design. 132 fits all 3 chips on narrow
+            // phones without overlapping the playable grid.
+            const hudHeight = 132.0;
+            // Tray section now also hosts the BoosterBar above it (~46px
+            // including padding), so we reserve extra room or the bottom
+            // row of the grid gets overlapped.
+            final trayHeight = _cellSize * 4.4 + 16.0 + 46.0;
             final hudInset = safeTop + hudHeight;
             final trayInset = safeBottom + trayHeight;
 
@@ -859,39 +888,47 @@ class _GameScreenState extends State<GameScreen>
                       ),
                     ),
                   ),
-                // Hint highlight — outlines the suggested placement for
-                // ~1.4s using a translucent gold rectangle.
+                // Hint highlight — outlines ONLY the cells the piece will
+                // actually occupy at the suggested placement. Originally
+                // we drew the bounding box, but that misled players into
+                // thinking the empty corners of an L-shape were valid
+                // drop targets, which then registered as "invalid hint."
                 if (_hintHighlight != null && _gridGlobalRect != null)
-                  Positioned(
-                    left: _gridGlobalRect!.left +
-                        _hintHighlight!.col * _cellSize,
-                    top: _gridGlobalRect!.top +
-                        _hintHighlight!.row * _cellSize,
-                    child: IgnorePointer(
-                      child: Container(
-                        width: (game.tray[_hintHighlight!.trayIndex]?.bboxW ?? 1) *
-                            _cellSize,
-                        height: (game.tray[_hintHighlight!.trayIndex]?.bboxH ?? 1) *
-                            _cellSize,
-                        decoration: BoxDecoration(
-                          color: const Color(0x55FFD060),
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(
-                            color: const Color(0xFFFFD060),
-                            width: 2.5,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(0xFFFFD060)
-                                  .withValues(alpha: 0.6),
-                              blurRadius: 14,
-                              spreadRadius: 1,
+                  ...(() {
+                    final piece = game.tray[_hintHighlight!.trayIndex];
+                    if (piece == null) return <Widget>[];
+                    return [
+                      for (final off in piece.cells)
+                        Positioned(
+                          left: _gridGlobalRect!.left +
+                              (_hintHighlight!.col + off[0]) * _cellSize,
+                          top: _gridGlobalRect!.top +
+                              (_hintHighlight!.row + off[1]) * _cellSize,
+                          child: IgnorePointer(
+                            child: Container(
+                              width: _cellSize,
+                              height: _cellSize,
+                              decoration: BoxDecoration(
+                                color: const Color(0x77FFD060),
+                                borderRadius: BorderRadius.circular(4),
+                                border: Border.all(
+                                  color: const Color(0xFFFFD060),
+                                  width: 2.0,
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: const Color(0xFFFFD060)
+                                        .withValues(alpha: 0.55),
+                                    blurRadius: 10,
+                                    spreadRadius: 0.5,
+                                  ),
+                                ],
+                              ),
                             ),
-                          ],
+                          ),
                         ),
-                      ),
-                    ),
-                  ),
+                    ];
+                  })(),
                 // Tutorial
                 Builder(builder: (context) {
                   final isFirst = game.currentSection.number == 1;
@@ -976,14 +1013,14 @@ class _GameScreenState extends State<GameScreen>
                             ads.showRewardedOrQueue(
                               onRewardEarned: () {
                                 if (!mounted) return;
-                                game.continueCurrentRun();
+                                game.continueCurrentRun(viaAd: true);
                               },
                               onSkipped: () {
                                 if (!mounted) return;
                                 ads.showInterstitialAsContinueFallback(
                                   onContinue: () {
                                     if (!mounted) return;
-                                    game.continueCurrentRun();
+                                    game.continueCurrentRun(viaAd: true);
                                   },
                                 );
                               },
