@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="iso-8859-1"?>
+<Resources>
+  <Block>
+    <BlockTag>0,46,46,46,46,46,46,46,0</BlockTag>
+    <BlockTag>0,46,46,46,46,46,46,46,0</BlockTag>
+    <BlockTag>0,0,46,46,46,46,46,0,0</BlockTag>
+    <BlockTag>0,0,46,46,46,46,46,0,0</BlockTag>
+    <BlockTag>46,46,46,46,46,46,46,46,46</BlockTag>
+    <BlockTag>46,46,46,46,46,46,46,46,46</BlockTag>
+    <BlockTag>46,46,46,46,46,46,46,46,46</BlockTag>
+    <BlockTag>46,0,46,46,46,46,46,0,46</BlockTag>
+    <BlockTag>0,46,46,46,46,46,46,46,0</BlockTag>
+  </Block>
+  <Candy>
+    <CandyTag>0,6,6,6,1,5,1,0,0</CandyTag>
+    <CandyTag>0,62,62,62,4,62,62,62,0</CandyTag>
+    <CandyTag>0,0,5,1,4,5,5,0,0</CandyTag>
+    <CandyTag>0,0,5,6,1,1,5,0,0</CandyTag>
+    <CandyTag>1,62,5,4,62,6,5,62,1</CandyTag>
+    <CandyTag>1,62,5,4,62,6,5,62,1</CandyTag>
+    <CandyTag>1,62,1,1,62,4,4,62,1</CandyTag>
+    <CandyTag>1,0,62,62,62,62,62,0,1</CandyTag>
+    <CandyTag>0,1,1,1,5,5,5,5,0</CandyTag>
+  </Candy>
+  <Extra></Extra>
+  <NoOfColors>4</NoOfColors>
+  <Mode>Moves</Mode>
+  <Objectives>False,False,True,False,False,False,False,False,False,False,False</Objectives>
+  <Star>5000,20000,35000</Star>
+  <IdealRemainingMoves>0</IdealRemainingMoves>
+  <NoOfMoves>26</NoOfMoves>
+  <TotalScreens>1</TotalScreens>
+  <ColorToDisplay>
+    <ProbCount>0</ProbCount>
+    <Probability>-1,0,0,-1,-1,-1,0</Probability>
+  </ColorToDisplay>
+  <Orders>
+    <No>9</No>
+    <Counts>55</Counts>
+  </Orders>
+  <Author>Gaurav</Author>
+</Resources>

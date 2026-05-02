@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="iso-8859-1"?>
+<Resources>
+  <Block>
+    <BlockTag>0,0,46,46,46,46,46,0,0</BlockTag>
+    <BlockTag>0,0,46,46,46,46,46,0,0</BlockTag>
+    <BlockTag>0,0,0,46,46,46,0,0,0</BlockTag>
+    <BlockTag>24,24,24,46,46,46,24,24,24</BlockTag>
+    <BlockTag>23,26,23,46,46,46,23,26,23</BlockTag>
+    <BlockTag>24,24,24,46,46,46,24,24,24</BlockTag>
+    <BlockTag>23,26,23,46,46,46,23,26,23</BlockTag>
+    <BlockTag>24,24,24,0,0,0,24,24,24</BlockTag>
+    <BlockTag>23,26,23,0,0,0,23,26,23</BlockTag>
+  </Block>
+  <Candy>
+    <CandyTag>0,0,0,0,0,0,0,0,0</CandyTag>
+    <CandyTag>0,0,0,0,63,0,0,0,0</CandyTag>
+    <CandyTag>0,0,0,4,4,4,0,0,0</CandyTag>
+    <CandyTag>0,5,5,67,67,67,5,5,0</CandyTag>
+    <CandyTag>0,0,0,68,68,68,0,0,0</CandyTag>
+    <CandyTag>0,0,0,67,67,67,0,0,0</CandyTag>
+    <CandyTag>0,0,0,68,68,68,0,0,0</CandyTag>
+    <CandyTag>0,0,0,0,0,0,0,0,0</CandyTag>
+    <CandyTag>0,0,0,0,0,0,0,0,0</CandyTag>
+  </Candy>
+  <Extra></Extra>
+  <NoOfColors>4</NoOfColors>
+  <Mode>Moves</Mode>
+  <Objectives>False,False,True,True,False,False,False,False,False,False,False</Objectives>
+  <Star>10000,32000,60000</Star>
+  <StoneObjectiveCount>30</StoneObjectiveCount>
+  <IdealRemainingMoves>0</IdealRemainingMoves>
+  <NoOfMoves>33</NoOfMoves>
+  <TotalScreens>1</TotalScreens>
+  <ColorToDisplay>
+    <ProbCount>0</ProbCount>
+    <Probability>0,0,-1,-1,-1,-1,0</Probability>
+  </ColorToDisplay>
+  <Orders>
+    <No>13,29</No>
+    <Counts>0,0</Counts>
+  </Orders>
+  <onBoardPowers>1</onBoardPowers>
+  <Author>Def</Author>
+</Resources>

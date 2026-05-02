@@ -1,17 +1,53 @@
-# block_blast
+# Block Crush (Capacitor)
 
-A new Flutter project.
+Match-3 puzzle game shipped as a native iOS + Android app via Capacitor.
+The web bundle lives in `www/` (Construct 3 runtime). Native shells in `ios/` and `android/`.
 
-## Getting Started
+Bundle ID: `com.rowixllc.blockcrush`
 
-This project is a starting point for a Flutter application.
+## Quick start
 
-A few resources to get you started if this is your first Flutter project:
+```bash
+npm install
+npx cap sync
+```
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+Run on iOS simulator/device:
+```bash
+npx cap open ios
+# In Xcode: select target, ⌘R
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Run on Android emulator/device:
+```bash
+npx cap open android
+# In Android Studio: Run ▶
+```
+
+## Layout
+
+- `www/` — game runtime (Construct 3 c3runtime + assets)
+- `www/gamesnacks-stub.js` — bridge from the game's expected GameSnacks/CrazyGames SDK to Capacitor plugins (Preferences, AdMob, IAP)
+- `ios/App/` — Xcode project
+- `android/` — Gradle project
+- `capacitor.config.json` — bundle ID, app name, web dir
+
+## Native plugins wired
+
+- `@capacitor/preferences` — persistent player save (replaces in-memory storage stub)
+- `@capacitor/splash-screen` — branded launch
+- `@capacitor/status-bar` — notch / safe-area styling
+
+## TODO before ship
+
+- AdMob integration (`@capacitor-community/admob`) — currently rewarded ads auto-grant
+- IAP (`@capacitor-community/iap`) — coin shop is non-functional
+- Privacy policy URL in App Store Connect + Play Console
+- App Tracking Transparency prompt for iOS
+
+## Previous Flutter version
+
+Archived as local Git tags:
+- `archive/flutter-main-v1`
+- `archive/flutter-economy-variety-v1`
+- `archive/flutter-tetrisblast-port-v1`

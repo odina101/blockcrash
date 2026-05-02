@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="iso-8859-1"?>
+<Resources>
+  <Block>
+    <BlockTag>0,0,46,46,0,0</BlockTag>
+    <BlockTag>0,46,46,46,46,0</BlockTag>
+    <BlockTag>46,0,46,46,0,46</BlockTag>
+    <BlockTag>46,0,46,46,0,46</BlockTag>
+    <BlockTag>46,0,46,46,0,46</BlockTag>
+    <BlockTag>0,46,46,46,46,0</BlockTag>
+    <BlockTag>0,0,46,46,0,0</BlockTag>
+    <BlockTag>46,46,46,46,46,46</BlockTag>
+    <BlockTag>0,0,46,46,0,0</BlockTag>
+  </Block>
+  <Candy>
+    <CandyTag>0,0,0,0,0,0</CandyTag>
+    <CandyTag>0,0,0,0,0,0</CandyTag>
+    <CandyTag>6,0,0,0,0,4</CandyTag>
+    <CandyTag>6,0,0,0,0,4</CandyTag>
+    <CandyTag>6,0,0,0,0,4</CandyTag>
+    <CandyTag>0,0,0,0,0,0</CandyTag>
+    <CandyTag>0,0,0,0,0,0</CandyTag>
+    <CandyTag>0,0,0,0,0,0</CandyTag>
+    <CandyTag>0,0,0,0,0,0</CandyTag>
+  </Candy>
+  <Extra></Extra>
+  <NoOfColors>4</NoOfColors>
+  <Mode>Moves</Mode>
+  <Objectives>False,False,True,False,False,False,False,False,False,False,False</Objectives>
+  <Star>1000,7500,12000</Star>
+  <IdealRemainingMoves>0</IdealRemainingMoves>
+  <NoOfMoves>38</NoOfMoves>
+  <TotalScreens>1</TotalScreens>
+  <ColorToDisplay>
+    <ProbCount>0</ProbCount>
+    <Probability>22,0,0,28,28,22,0</Probability>
+  </ColorToDisplay>
+  <Orders>
+    <No>3,5</No>
+    <Counts>50,35</Counts>
+  </Orders>
+  <Author>Def</Author>
+</Resources>

@@ -1,0 +1,15 @@
+{
+    "c2dictionary": true,
+    "data": {
+        "1": "1;Tap on 2 or more matching cubes to collect it.;306,432;20,387;586,422",
+        "3": "1;Tap fruit cubes adjacent to Fruit Tin to collect it.;306,880;20,835;586,880",
+        "7": "2;Tap the same fruits to drag Fruit Drinks towards bottom.;306,360;20,360;586,360@2;Dragging Fruit Drinks to bottom helps to collect it.;306,720;20,680;586,720",
+        "9": "1;Tap adjacent fruit cubes to open Mason Jar.;306,390;20,390;586,390@2",
+        "12": "1;Make a match adjacent to Frozen Fruits to break it.;306,800;20,760;586,800",
+        "17": "1;Match adjacent fruit cubes to break Coconut.;306,850;20,810;586,850",
+        "31": "1;Tap adjacent match to Apple Barrels to collect Apples.;306,850;20,810;586,850",
+        "61": "1;Collect Juice Tins by popping same matching cubes next to them.;306,432;20,387;586,422",
+        "101": "1;Only powers can break the Jawbreaker.;306,350;20,300;586,350",
+        "151": "1;Tap adjacent match to Apple Barrels to collect Apples.;306,580;20,580;586,580"
+    }
+}

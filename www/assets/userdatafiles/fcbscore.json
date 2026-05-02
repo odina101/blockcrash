@@ -1,0 +1,27 @@
+{
+    "c2dictionary": true,
+    "data": {
+        "normalBlockValue": 46,
+        "candyScore": 15,
+        "rainbowScore": 1500,
+        "wrapScore": 1000,
+        "stripeScore": 1500,
+        "levelCompleteScore": 2000,
+        "comboScore": 2000,
+        "rainbowComboScore": 5000,
+        "rainbowWrapScore": 2000,
+        "rainbowStripeScore": 2000,
+        "wrapComboScore": 2000,
+        "wrapStripeScore": 2000,
+        "stripeComboScore": 2000,
+        "ingredientScore": 2000,
+        "fruitTinScore": 500,
+        "coloredShellScore": 750,
+        "frozenFruitScore": 700,
+        "halfCoconutScore": 500,
+        "CoconutScore": 500,
+        "powerJarScore": 750,
+        "powerBreakObjectScore": 1200,
+        "appleBasketScore": 450
+    }
+}

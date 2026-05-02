@@ -1,0 +1,21 @@
+{
+  "name": "block-crush",
+  "version": "1.0.6",
+  "description": "Block Crush — Fruit Cube Blast match-3",
+  "private": true,
+  "scripts": {
+    "build": "echo 'Static web build (no bundler)'",
+    "sync": "npx cap sync",
+    "ios": "npx cap run ios",
+    "android": "npx cap run android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.3.1",
+    "@capacitor/cli": "^8.3.1",
+    "@capacitor/core": "^8.3.1",
+    "@capacitor/ios": "^8.3.1",
+    "@capacitor/preferences": "^8.0.1",
+    "@capacitor/splash-screen": "^8.0.1",
+    "@capacitor/status-bar": "^8.0.2"
+  }
+}

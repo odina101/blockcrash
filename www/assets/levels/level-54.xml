@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="iso-8859-1"?>
+<Resources>
+  <Block>
+    <BlockTag>0,0,0,46,0,0,0,46</BlockTag>
+    <BlockTag>0,0,46,46,0,0,46,46</BlockTag>
+    <BlockTag>0,46,46,46,0,46,46,46</BlockTag>
+    <BlockTag>46,46,46,46,46,46,46,46</BlockTag>
+    <BlockTag>46,24,24,24,46,24,24,24</BlockTag>
+    <BlockTag>46,24,24,24,46,24,24,24</BlockTag>
+    <BlockTag>46,24,24,24,46,24,24,24</BlockTag>
+    <BlockTag>46,24,24,24,46,24,24,24</BlockTag>
+    <BlockTag>46,24,24,24,46,24,24,24</BlockTag>
+  </Block>
+  <Candy>
+    <CandyTag>0,0,0,62,0,0,0,62</CandyTag>
+    <CandyTag>0,0,62,4,0,0,62,4</CandyTag>
+    <CandyTag>0,62,5,5,0,62,5,5</CandyTag>
+    <CandyTag>62,6,6,6,62,6,6,6</CandyTag>
+    <CandyTag>62,0,6,6,62,0,4,4</CandyTag>
+    <CandyTag>62,0,0,0,62,0,0,0</CandyTag>
+    <CandyTag>62,0,0,0,62,0,0,0</CandyTag>
+    <CandyTag>62,0,0,0,62,0,0,0</CandyTag>
+    <CandyTag>62,0,0,0,62,0,0,0</CandyTag>
+  </Candy>
+  <Extra></Extra>
+  <NoOfColors>4</NoOfColors>
+  <Mode>Moves</Mode>
+  <Objectives>False,False,True,False,False,False,False,False,False,False,False</Objectives>
+  <Star>10000,35000,65000</Star>
+  <IdealRemainingMoves>0</IdealRemainingMoves>
+  <NoOfMoves>29</NoOfMoves>
+  <TotalScreens>1</TotalScreens>
+  <ColorToDisplay>
+    <ProbCount>8,29</ProbCount>
+    <Probability>0,0,10,-1,-1,-1,0</Probability>
+    <Probability>0,0,-1,-1,-1,-1,0</Probability>
+  </ColorToDisplay>
+  <Orders>
+    <No>9,29</No>
+    <Counts>65,0</Counts>
+  </Orders>
+  <Author>Def</Author>
+</Resources>

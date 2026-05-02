@@ -1,0 +1,32 @@
+{
+    "c2dictionary": true,
+    "data": {
+        "0": "rainbow;8",
+        "1": "tin;9",
+        "3": "powerobject;70",
+        "5": "stripev;14",
+        "6": "stripeh;13",
+        "7": "wrap;15",
+        "26": "bluetin;64",
+        "27": "orangetin;65",
+        "28": "purpletin;66",
+        "29": "yellowtin;67",
+        "30": "greentin;68",
+        "31": "redtin;69",
+        "32": "powerjar;63",
+        "33": "ingredients;49",
+        "55": "candy;1",
+        "56": "candy;2",
+        "57": "candy;3",
+        "58": "candy;4",
+        "59": "candy;5",
+        "60": "candy;6",
+        "61": "candy;0",
+        "62": "bluerainbow;201",
+        "63": "orangerainbow;202",
+        "64": "purplerainbow;203",
+        "65": "yellowrainbow;204",
+        "66": "greenrainbow;205",
+        "67": "redrainbow;206"
+    }
+}
